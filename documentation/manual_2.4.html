@@ -28,6 +28,7 @@
 	<p>
 		a C function has to keep mind to the args_in and args_out variables. they are not requests, but demands. failing to modify the stack correctly will lead to corruption.<br>
 		the only exception to this is throwing an error, where the state will be discarded anyways, and the stack won't matter.<br>
+		another edge case to look for is when args_out is a negative value (specifically -1, but any negative value is considered). This signifies variadic output mode for functions, meaning you should supply as many non-filler output args as would normally be emitted with an arbitrarily large number of args.<br>
 		<br>
 		so, keeping that in mind, let's go over how to make a C function add 10 to a number.
 	</p>
