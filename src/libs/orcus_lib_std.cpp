@@ -296,9 +296,9 @@ void orcus_lib_std_restricted_call(orcus_state* const ORCUS_CPP_restrict M, cons
 	orcus_state* oldmaster = iso_M->masterstate;
 	orcus_state* oldparent = iso_M->parentstate;
 
+	iso_M->parentstate = nullptr; //keeping parentstate means error propigation
 	if (tab.type) {
 		iso_M->masterstate = iso_M;
-		iso_M->parentstate = nullptr;
 
 		iso_M->enviroment = (orcus_table*)tab.data.p;
 	}
