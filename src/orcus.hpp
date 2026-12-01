@@ -250,9 +250,9 @@ struct orcus_threadholder {
 
 
 //type defenitions
-extern uint8_t ORCUS_NUMBER_OF_TYPES;
+extern orcus_type ORCUS_NUMBER_OF_TYPES;
 
-enum ORCUS_TYPE_ENUMS:uint8_t {
+enum ORCUS_TYPE_ENUMS:orcus_type {
 	ORCUS_TYPE_NIL = 0,
 	ORCUS_TYPE_INT = 1,
 	ORCUS_TYPE_FLOAT = 2,
@@ -268,7 +268,7 @@ enum ORCUS_TYPE_ENUMS:uint8_t {
 
 
 struct orcus_libdef {
-	uint8_t type = ORCUS_TYPE_CFUNC;
+	orcus_type type = ORCUS_TYPE_CFUNC;
 	void* dataptr = nullptr;
 	const char* key = nullptr;
 	const char* table = nullptr;
@@ -336,7 +336,7 @@ ORCUS_DYNAMIC_LIBRARY void* orcus_checkpointer(const orcus_variable* const ORCUS
 ORCUS_DYNAMIC_LIBRARY bool orcus_vars_equal(const orcus_variable* const var1, const orcus_variable* const var2);
 
 
-ORCUS_DYNAMIC_LIBRARY bool orcus_register_library(void* data,const char* key, const char* table, uint8_t type=ORCUS_TYPE_CFUNC);
+ORCUS_DYNAMIC_LIBRARY bool orcus_register_library(void* data,const char* key, const char* table, orcus_type type=ORCUS_TYPE_CFUNC);
 ORCUS_DYNAMIC_LIBRARY void orcus_populate_table_with_libs(orcus_table* T);
 
 ORCUS_DYNAMIC_LIBRARY orcus_string* orcus_get_bytecode_debug(orcus_function* F);
@@ -360,7 +360,7 @@ inline void orcus_discard_top_of_stack(orcus_state* const ORCUS_CPP_restrict M) 
 	}
 }
 
-inline bool orcus_type_is_complex(const uint8_t type) {
+inline bool orcus_type_is_complex(const orcus_type type) {
 	switch (type) {
 		case ORCUS_TYPE_NIL:
 		case ORCUS_TYPE_INT:
