@@ -250,7 +250,8 @@ struct orcus_threadholder {
 
 
 //type defenitions
-extern orcus_type ORCUS_NUMBER_OF_TYPES;
+const unsigned short ORCUS_MAXIMUM_NUMBER_OF_TYPES = 1<<(sizeof(orcus_type)*8);
+extern unsigned short ORCUS_NUMBER_OF_TYPES;
 
 enum ORCUS_TYPE_ENUMS:orcus_type {
 	ORCUS_TYPE_NIL = 0,
@@ -266,6 +267,23 @@ enum ORCUS_TYPE_ENUMS:orcus_type {
 	ORCUS_TYPE_THREAD=10,
 };
 
+const orcus_type ORCUS_LAST_STOCK_TYPE = ORCUS_TYPE_THREAD;
+
+
+
+
+typedef orcus_string* (*orcus_customtype_tostring) (const orcus_variable* in);
+typedef void (*orcus_customtype_modifyrefs) (const orcus_variable* in, const orcus_int num);
+typedef void (*orcus_customtype_free) (const orcus_variable* in);
+
+struct orcus_custom_typedef {
+	orcus_type type_number = ORCUS_TYPE_NIL;
+	const char* type_name=nullptr;
+	orcus_customtype_tostring on_tostring = nullptr;
+	orcus_customtype_modifyrefs on_modifyref = nullptr;
+	orcus_customtype_free on_free = nullptr;
+};
+extern orcus_custom_typedef* ORCUS_CUSTOM_TYPES;
 
 struct orcus_libdef {
 	orcus_type type = ORCUS_TYPE_CFUNC;
@@ -346,6 +364,11 @@ ORCUS_DYNAMIC_LIBRARY void orcus_debugdumptable(orcus_table* tab, int level = 0)
 ORCUS_DYNAMIC_LIBRARY void orcus_clone_function(orcus_function* in, orcus_function* out);
 ORCUS_DYNAMIC_LIBRARY void orcus_clear_function(orcus_function* in);
 
+ORCUS_DYNAMIC_LIBRARY orcus_type orcus_register_new_type();
+ORCUS_DYNAMIC_LIBRARY orcus_custom_typedef* orcus_get_type_def(orcus_type type);
+
+
+
 //inlines, for SPEED
 inline void orcus_clear_variable(orcus_variable* var) {
 	var->data.i = 0;
@@ -404,6 +427,14 @@ inline void orcus_increment_variable_refrence_count(const orcus_variable* const 
 	case ORCUS_TYPE_THREAD:
 		((orcus_threadholder*)var->data.p)->references++;
 		return;
+	default:
+		{
+		orcus_custom_typedef* def = orcus_get_type_def(var->type);
+		if (def && def->on_modifyref) {
+			def->on_modifyref(var, 1);
+		}
+		}
+		return;
 	}
 }
 inline void orcus_decrement_variable_refrence_count(const orcus_variable* const ORCUS_CPP_restrict var) {
@@ -431,6 +462,14 @@ inline void orcus_decrement_variable_refrence_count(const orcus_variable* const 
 	case ORCUS_TYPE_THREAD:
 		((orcus_threadholder*)var->data.p)->references--;
 		return;
+	default:
+	{
+		orcus_custom_typedef* def = orcus_get_type_def(var->type);
+		if (def && def->on_modifyref) {
+			def->on_modifyref(var, -1);
+		}
+	}
+	return;
 	}
 }
 

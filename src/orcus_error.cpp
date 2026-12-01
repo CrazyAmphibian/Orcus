@@ -9,7 +9,7 @@
 
 
 
-const char* typetostring[256] = {
+const char* typetostring[ORCUS_LAST_STOCK_TYPE+1] = {
 	"nil",
 	"integer",
 	"float",
@@ -23,8 +23,12 @@ const char* typetostring[256] = {
 	"thread"
 };
 
-inline const char* get_type_string(uint8_t type) {
-	if (type >= ORCUS_NUMBER_OF_TYPES) {
+inline const char* get_type_string(orcus_type type) {
+	if (type > ORCUS_LAST_STOCK_TYPE) {
+		orcus_custom_typedef* def = orcus_get_type_def(type);
+		if (def && def->type_name) {
+			return def->type_name;
+		}
 		return "unknown";
 	}
 	return typetostring[type];

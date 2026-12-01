@@ -23,11 +23,27 @@
 #include "libs/orcus_lib_table.hpp"
 #include "libs/orcus_lib_debug.hpp"
 
-uint8_t ORCUS_NUMBER_OF_TYPES = 11; //VERY IMPORTANT that this is kept at the proper number.
-uint16_t register_max = 0xf;
+unsigned short ORCUS_NUMBER_OF_TYPES = 11; //VERY IMPORTANT that this is kept at the proper number.
+orcus_custom_typedef* ORCUS_CUSTOM_TYPES = nullptr;
 
+orcus_type orcus_register_new_type() {
+	if (ORCUS_NUMBER_OF_TYPES >= ORCUS_MAXIMUM_NUMBER_OF_TYPES)return 0;
+	void* nptr=realloc(ORCUS_CUSTOM_TYPES,sizeof(orcus_custom_typedef)* (ORCUS_NUMBER_OF_TYPES-ORCUS_LAST_STOCK_TYPE) );
+	if (!nptr)return 0;
+	orcus_type typeindex = ORCUS_NUMBER_OF_TYPES- ORCUS_LAST_STOCK_TYPE-1; //convert to position in def array
+	ORCUS_CUSTOM_TYPES = (orcus_custom_typedef*)nptr;
+	memset(ORCUS_CUSTOM_TYPES+typeindex, 0, sizeof(orcus_custom_typedef)); //clear memory to 0
+	(ORCUS_CUSTOM_TYPES + typeindex)->type_number = ORCUS_NUMBER_OF_TYPES;
+	ORCUS_NUMBER_OF_TYPES++;
+	return (ORCUS_CUSTOM_TYPES + typeindex)->type_number;
+}
 
-
+orcus_custom_typedef* orcus_get_type_def(orcus_type type) {
+	if (type <= ORCUS_LAST_STOCK_TYPE)return nullptr;
+	if (type >= ORCUS_NUMBER_OF_TYPES)return nullptr;
+	type -= (ORCUS_LAST_STOCK_TYPE+1); //convert to position in def array
+	return ORCUS_CUSTOM_TYPES+type;
+}
 
 
 
@@ -206,9 +222,9 @@ orcus_table* orcus_newtable() {
 
 	orcus_table* newt = (orcus_table*)malloc(sizeof(orcus_table));
 	if (newt == nullptr) return nullptr;
-	newt->data=(orcus_subtable*)malloc(sizeof(orcus_subtable) * ORCUS_NUMBER_OF_TYPES);
+	newt->data=(orcus_subtable*)malloc(sizeof(orcus_subtable) * ORCUS_MAXIMUM_NUMBER_OF_TYPES);
 	if (!newt->data)return nullptr;
-	memset(newt->data, 0, sizeof(orcus_subtable)*ORCUS_NUMBER_OF_TYPES);
+	memset(newt->data, 0, sizeof(orcus_subtable)* ORCUS_MAXIMUM_NUMBER_OF_TYPES);
 	/* use this for later if non-zerod values are needed.
 	for (uint8_t i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
 		memset(newt->data+i, 0, sizeof(orcus_subtable));
@@ -762,6 +778,12 @@ void orcus_release_var(orcus_variable* const ORCUS_CPP_restrict var) {
 		}
 		return;
 	default:
+		{
+			orcus_custom_typedef* def = orcus_get_type_def(var->type);
+			if (def && def->on_free) {
+				def->on_free(var);
+			}
+		}
 		return;
 	}
 }
@@ -1266,7 +1288,15 @@ orcus_string* orcus_tostring(const orcus_variable* const ORCUS_CPP_restrict var)
 		tstr = orcus_cstring_to_mstring(tout, strlen(tout));
 		break;
 	default:
-		tstr = orcus_cstring_const_to_mstring((char*)"unknown", 7);
+		{
+		orcus_custom_typedef* def = orcus_get_type_def(var->type);
+		if (def && def->on_tostring) {
+			tstr = def->on_tostring(var);
+		}
+		else {
+			tstr = orcus_cstring_const_to_mstring((char*)"unknown", 7);
+		}
+		}
 	}
 	
 	return tstr;
