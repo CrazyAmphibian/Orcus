@@ -56,6 +56,10 @@ typedef float orcus_float;
 typedef uint16_t orcus_opcode;
 constexpr size_t ORCUS_INSTRUCTIONS_PER_VARIABLE_SIZE = sizeof(orcus_int) / sizeof(orcus_opcode); //how many instructions fit into one variable. instructions are 16 bits, so on a 64 bit system this is 4. on a 32 bit system, this is 2. if for some reason you're running a 16 bit system, this is 1.
 
+typedef uint8_t orcus_type;
+
+typedef uint8_t orcus_hash; //not cryptographically secure. simply used to better compare and store things.
+
 union orcus_rawdata { //to represent stored binary data of almost any type.
 	orcus_int i;
 	orcus_uint u;
@@ -64,7 +68,7 @@ union orcus_rawdata { //to represent stored binary data of almost any type.
 };
 
 struct orcus_variable {
-	uint8_t type = 0;
+	orcus_type type = 0;
 	orcus_rawdata data;
 };
 
@@ -469,4 +473,14 @@ inline bool orcus_mstring_equal_cstring(const orcus_string* const mstr, const ch
 	}
 	if (cstr[mstr->size])return false; //should be null terminator here if they are the same.
 	return true;
+}
+
+inline orcus_hash orcus_generate_hash(const void* data, const size_t sizeofdata) {
+	orcus_hash hash = 0;
+	const unsigned char* chars = (const unsigned char*)data;
+	size_t n = sizeofdata;
+	while (n--) {
+		hash^=(unsigned char)((chars[n] << (n & 0x07)) | (chars[n] >> ((8-n) & 0x07) )); //rotate left 1 bit each time.
+	}
+	return hash;
 }

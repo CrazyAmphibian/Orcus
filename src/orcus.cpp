@@ -1682,7 +1682,7 @@ orcus_string* orcus_get_bytecode_rawbinary_debug(orcus_function* F) {
 }
 
 
-bool orcus_register_library(void* data, const char* key, const char* table,uint8_t type) {
+bool orcus_register_library(void* data, const char* key, const char* table, orcus_type type) {
 	void* nreg=realloc(ORCUS_LIBS,sizeof(orcus_libdef)*(ORCUS_NUM_LIBS+1) );
 	if (!nreg)return false;
 	ORCUS_LIBS = (orcus_libdef*)nreg;
