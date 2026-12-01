@@ -75,60 +75,6 @@ void orcus_lib_debug_state_dbg(orcus_state* const ORCUS_CPP_restrict M, const or
 }
 
 
-char* orcus_var_to_string(orcus_type type,orcus_rawdata data) {
-	char* out = (char*)malloc(sizeof(char)*2048 );
-	if (!out)return nullptr;
-	switch (type) {
-	case ORCUS_TYPE_NIL:
-		sprintf(out,"nil (%zi)",data.i);
-		break;
-	case ORCUS_TYPE_INT:
-		sprintf(out, "%zi", data.i);
-		break;
-	case ORCUS_TYPE_FLOAT:
-		sprintf(out, "%f", data.f);
-		break;
-	case ORCUS_TYPE_BOOL:
-		sprintf(out, "%s", data.i?"true" :"false");
-		break;
-	case ORCUS_TYPE_TABLE:
-		sprintf(out, "table 0x%p", data.p);
-		break;
-	case ORCUS_TYPE_STRING:
-	{
-		orcus_string* s = (orcus_string*)data.p;
-		out[0] = '\"';
-		orcus_int m_size = s->size>2040 ? 2040 : s->size;
-		for (orcus_int i = 0; i < m_size; i++) {
-			out[i+1] = s->ptr[i];
-		}
-		out[m_size+1] = '\"';
-		out[m_size+2] = '\0';
-
-	}
-		break;
-	case ORCUS_TYPE_CFUNC:
-		sprintf(out, "c function 0x%p", data.p);
-		break;
-	case ORCUS_TYPE_ARRAY:
-		sprintf(out, "array 0x%p", data.p);
-		break;
-	case ORCUS_TYPE_FUNCTION:
-		sprintf(out, "function 0x%p", data.p);
-		break;
-	case ORCUS_TYPE_FILE:
-		sprintf(out, "file 0x%p", data.p);
-		break;
-	case ORCUS_TYPE_THREAD:
-		sprintf(out, "thread 0x%p", data.p);
-		break;
-	default:
-		sprintf(out, "unknown %zi %f 0x%p", data.i, data.f, data.p);
-		break;
-	}
-	return out;
-}
-
 void orcus_lib_debug_enviroment_dbg(orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_in, const orcus_int args_out) {
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(M, args_in, 0);
 	const orcus_state* S = M;
@@ -138,7 +84,38 @@ void orcus_lib_debug_enviroment_dbg(orcus_state* const ORCUS_CPP_restrict M, con
 		for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
 			orcus_subtable st = e->data[t];
 			for (orcus_int i = 0; i < st.size; i++) {
-				printf("\t%s = %s\n", orcus_var_to_string(t, st.keys[i].data), orcus_var_to_string(st.values[i].type, st.values[i].data));
+				orcus_string* key_ostring=orcus_tostring(st.keys+i);
+				if (!key_ostring) {
+					orcus_raise_error(M, ORCUS_ERROR_ALLOCATION);
+					return;
+				}
+				char* key_str = orcus_mstring_to_cstring(key_ostring);
+				if (!key_str) {
+					orcus_mstring_delete(key_ostring);
+					orcus_raise_error(M, ORCUS_ERROR_ALLOCATION);
+					return;
+				}
+				orcus_mstring_delete(key_ostring);
+
+				orcus_string* val_ostring = orcus_tostring(st.values + i);
+				if (!val_ostring) {
+					free(key_str);
+					orcus_raise_error(M, ORCUS_ERROR_ALLOCATION);
+					return;
+				}
+				char* val_str = orcus_mstring_to_cstring(val_ostring);
+				if (!val_str) {
+					orcus_mstring_delete(val_ostring);
+					free(key_str);
+					orcus_raise_error(M, ORCUS_ERROR_ALLOCATION);
+					return;
+				}
+				orcus_mstring_delete(val_ostring);
+
+				printf("\t%s = %s\n", key_str, val_str);
+
+				free(key_str);
+				free(val_str);
 			}
 
 		}
@@ -155,8 +132,22 @@ void orcus_lib_debug_constants_dbg(orcus_state* const ORCUS_CPP_restrict M, cons
 	printf("state 0x%p has %zu constants\n", M,M->num_constants);
 
 	for (orcus_uint i = 0; i < M->num_constants; i++) {
-		orcus_variable c=M->constants[i];
-		printf("\t%zu : %s\n", i, orcus_var_to_string(c.type, c.data));
+		orcus_string* val_ostring = orcus_tostring(M->constants + i);
+		if (!val_ostring) {
+			orcus_raise_error(M, ORCUS_ERROR_ALLOCATION);
+			return;
+		}
+		char* val_str = orcus_mstring_to_cstring(val_ostring);
+		if (!val_str) {
+			orcus_mstring_delete(val_ostring);
+			orcus_raise_error(M, ORCUS_ERROR_ALLOCATION);
+			return;
+		}
+		orcus_mstring_delete(val_ostring);
+
+		printf("\t%zu : %s\n", i, val_str);
+
+		free(val_str);
 	}
 
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out);
