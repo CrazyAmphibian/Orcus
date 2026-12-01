@@ -60,7 +60,7 @@ void orcus_lib_io_open(orcus_state* const ORCUS_CPP_restrict M, const orcus_int 
 	const char* mode = orcus_mstring_to_cstring((orcus_string*)mode_var.data.p);
 	int mode_l = (int)strlen(mode);
 
-	uint8_t flags = 0;
+	ORCUS_FILEFLAGS flags = ORCUS_FILEFLAG_NONE;
 
 	if (mode_l == 1) {
 		char c = mode[0];
@@ -77,15 +77,15 @@ void orcus_lib_io_open(orcus_state* const ORCUS_CPP_restrict M, const orcus_int 
 		mode = nullptr;
 		if (c == 'r') {
 			if (c2 == 'b') { mode = "rb"; flags = ORCUS_FILEFLAG_READ; }
-			else if (c2 == '+') { mode = "rb+"; flags = ORCUS_FILEFLAG_READ | ORCUS_FILEFLAG_WRITE; }
+			else if (c2 == '+') { mode = "rb+"; flags = ORCUS_FILEFLAG_READANDWRITE; }
 		}
 		else if (c == 'w') {
 			if (c2 == 'b') { mode = "wb"; flags = ORCUS_FILEFLAG_WRITE; }
-			else if (c2 == '+') { mode = "wb+"; flags = ORCUS_FILEFLAG_READ | ORCUS_FILEFLAG_WRITE; }
+			else if (c2 == '+') { mode = "wb+"; flags = ORCUS_FILEFLAG_READANDWRITE; }
 		}
 		else if (c == 'a') {
 			if (c2 == 'b') { mode = "ab"; flags = ORCUS_FILEFLAG_WRITE; }
-			else if (c2 == '+') { mode = "ab+"; flags = ORCUS_FILEFLAG_READ | ORCUS_FILEFLAG_WRITE; }
+			else if (c2 == '+') { mode = "ab+"; flags = ORCUS_FILEFLAG_READANDWRITE; }
 		}
 	}
 	else if (mode_l == 3) {
@@ -95,9 +95,9 @@ void orcus_lib_io_open(orcus_state* const ORCUS_CPP_restrict M, const orcus_int 
 		free((char*)mode);
 		mode = nullptr;
 		if (c2 == 'b' && c3=='+') {
-			if (c == 'r') { mode = "rb+"; flags = ORCUS_FILEFLAG_READ | ORCUS_FILEFLAG_WRITE; }
-			else if (c == 'w') { mode = "wb+"; flags = ORCUS_FILEFLAG_READ | ORCUS_FILEFLAG_WRITE; }
-			else if (c == 'a') { mode = "ab+"; flags = ORCUS_FILEFLAG_READ | ORCUS_FILEFLAG_WRITE; }
+			if (c == 'r') { mode = "rb+"; flags = ORCUS_FILEFLAG_READANDWRITE; }
+			else if (c == 'w') { mode = "wb+"; flags = ORCUS_FILEFLAG_READANDWRITE; }
+			else if (c == 'a') { mode = "ab+"; flags = ORCUS_FILEFLAG_READANDWRITE; }
 		}
 	}
 
@@ -257,7 +257,7 @@ void orcus_lib_io_close(orcus_state* const ORCUS_CPP_restrict M, const orcus_int
 
 	orcus_filewrapper* fw = (orcus_filewrapper*)file_var.data.p;
 	if (fw->modeflags) {
-		fw->modeflags = 0;
+		fw->modeflags = ORCUS_FILEFLAG_NONE;
 		if(fw->file)fclose(fw->file);
 	}
 
@@ -1071,7 +1071,7 @@ orcus_uint array_num_filled_elements(orcus_array* arr) {
 
 orcus_uint table_num_filled_elements(orcus_table* tab) {
 	orcus_uint n = 0;
-	for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
+	for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
 		orcus_subtable st = tab->data[t];
 		for (orcus_int i = 0; i < st.size; i++) {
 			if(can_serialize_var(st.values+i) && can_serialize_var(st.keys + i) && st.values[i].type)n++;
@@ -1386,7 +1386,7 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 					if (!serial_write_var_64(&num_elements, chars, num_chars, chars_allocated))return false;
 				}
 
-				for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
+				for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
 					orcus_subtable st = tab->data[t];
 					for (orcus_int i = 0; i < st.size; i++) {
 						if (can_serialize_var(st.values+i) && can_serialize_var(st.keys + i) && st.values[i].type) {

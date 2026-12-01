@@ -75,7 +75,7 @@ void orcus_lib_debug_state_dbg(orcus_state* const ORCUS_CPP_restrict M, const or
 }
 
 
-char* orcus_var_to_string(uint8_t type,orcus_rawdata data) {
+char* orcus_var_to_string(orcus_type type,orcus_rawdata data) {
 	char* out = (char*)malloc(sizeof(char)*2048 );
 	if (!out)return nullptr;
 	switch (type) {
@@ -135,7 +135,7 @@ void orcus_lib_debug_enviroment_dbg(orcus_state* const ORCUS_CPP_restrict M, con
 	while (S) {
 		orcus_table* e = S->enviroment;
 		printf("state 0x%p, evniroment 0x%p\n", S, e);
-		for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
+		for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
 			orcus_subtable st = e->data[t];
 			for (orcus_int i = 0; i < st.size; i++) {
 				printf("\t%s = %s\n", orcus_var_to_string(t, st.keys[i].data), orcus_var_to_string(st.values[i].type, st.values[i].data));

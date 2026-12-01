@@ -25,7 +25,7 @@ void orcus_lib_table_copy(orcus_state* const ORCUS_CPP_restrict M, const orcus_i
 	orcus_table* newtab = orcus_newtable();
 	orcus_table* oldtab = (orcus_table*)tab_var.data.p;
 
-	for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES; t++){
+	for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++){
 		orcus_subtable st_n = newtab->data[t];
 		orcus_subtable st_o = oldtab->data[t];
 
@@ -75,7 +75,7 @@ void orcus_lib_table_flush(orcus_state* const ORCUS_CPP_restrict M, const orcus_
 		return;
 	}
 	orcus_table* tab = (orcus_table*)tab_var.data.p;
-	for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
+	for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
 		orcus_subtable st = tab->data[t];
 		if (!st.size)continue;
 		orcus_int subtracted_size = 0;
@@ -140,7 +140,7 @@ void orcus_lib_table_getkeys(orcus_state* const ORCUS_CPP_restrict M, const orcu
 	}
 	orcus_int counter = 0;
 	orcus_table* tab = (orcus_table*)tab_var.data.p;
-	for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
+	for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
 		orcus_subtable st = tab->data[t];
 		if (!st.size)continue;
 		for (orcus_int i = 0; i < st.size; i++) { //for each value
@@ -193,7 +193,7 @@ void orcus_lib_table_getvalues(orcus_state* const ORCUS_CPP_restrict M, const or
 	}
 	orcus_int counter = 0;
 	orcus_table* tab = (orcus_table*)tab_var.data.p;
-	for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
+	for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
 		orcus_subtable st = tab->data[t];
 		if (!st.size)continue;
 		for (orcus_int i = 0; i < st.size; i++) { //for each value
@@ -241,7 +241,7 @@ void orcus_lib_table_haskey(orcus_state* const ORCUS_CPP_restrict M, const orcus
 	orcus_variable out;
 
 	orcus_table* tab = (orcus_table*)tab_var.data.p;
-	for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
+	for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
 		orcus_subtable st = tab->data[t];
 		if (!st.size)continue;
 		for (orcus_int i = 0; i < st.size; i++) {
@@ -287,7 +287,7 @@ void orcus_lib_table_hasvalue(orcus_state* const ORCUS_CPP_restrict M, const orc
 	orcus_variable out;
 
 	orcus_table* tab = (orcus_table*)tab_var.data.p;
-	for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
+	for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
 		orcus_subtable st = tab->data[t];
 		if (!st.size)continue;
 		for (orcus_int i = 0; i < st.size; i++) {
@@ -339,7 +339,7 @@ void orcus_lib_table_keyswithvalue(orcus_state* const ORCUS_CPP_restrict M, cons
 	orcus_variable out;
 	orcus_int elements = 0;
 	orcus_table* tab = (orcus_table*)tab_var.data.p;
-	for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
+	for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
 		orcus_subtable st = tab->data[t];
 		if (!st.size)continue;
 		for (orcus_int i = 0; i < st.size; i++) {

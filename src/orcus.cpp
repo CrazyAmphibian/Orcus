@@ -226,7 +226,7 @@ orcus_table* orcus_newtable() {
 	if (!newt->data)return nullptr;
 	memset(newt->data, 0, sizeof(orcus_subtable)* ORCUS_MAXIMUM_NUMBER_OF_TYPES);
 	/* use this for later if non-zerod values are needed.
-	for (uint8_t i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
+	for (orcus_type i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
 		memset(newt->data+i, 0, sizeof(orcus_subtable));
 	}
 	*/
@@ -237,7 +237,7 @@ orcus_table* orcus_newtable() {
 }
 
 void orcus_destroytable(orcus_table* const table) { //not ideal, but it works. kind of.
-	for (uint8_t i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
+	for (orcus_type i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
 		orcus_subtable st = table->data[i];
 		for (orcus_int i2 = 0; i2 < st.size; i2++) {
 			orcus_decrement_variable_refrence_count(st.keys + i2);
@@ -253,7 +253,7 @@ void orcus_destroytable(orcus_table* const table) { //not ideal, but it works. k
 }
 
 void orcus_cleartable(const orcus_table* const table) {
-	for (uint8_t i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
+	for (orcus_type i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
 		orcus_subtable st = table->data[i];
 		for (orcus_int i2 = 0; i2 < st.size; i2++) {
 			orcus_decrement_variable_refrence_count(st.keys + i2);
@@ -366,7 +366,7 @@ orcus_int orcus_setkey(orcus_table* const table, orcus_variable* const key, cons
 }
 
 bool orcus_tables_equal(const orcus_table* const table1, const orcus_table* const table2) { //returns true if every single value of the tables match. no, it's not recursive, because fuck that (also because refs).
-	for (uint8_t i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
+	for (orcus_type i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
 		orcus_subtable subt1=table1->data[i];
 		orcus_subtable subt2=table2->data[i];
 
@@ -1389,7 +1389,7 @@ bool orcus_vars_equal(const orcus_variable* const var1, const orcus_variable* co
 
 
 void orcus_debugdumptable(orcus_table* tab,int level) {
-	for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
+	for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
 		orcus_subtable subt = tab->data[t];
 		for (orcus_int i = 0; i < subt.size; i++) {
 			for (int n = 0; n < level; n++) {

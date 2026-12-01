@@ -185,7 +185,7 @@ void orcus_lib_std_iterate(orcus_state* const ORCUS_CPP_restrict M, const orcus_
 		orcus_table* tab = (orcus_table*)listlike.data.p;
 		orcus_int srefs = tab->references;
 
-		for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
+		for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES; t++) {
 			orcus_subtable subt = tab->data[t];
 			for (orcus_int i = 0; i < subt.size; i++) {
 				orcus_variable k = subt.keys[i];
@@ -387,7 +387,7 @@ inline bool add_dump_pointer(void* ptr, orcus_uint* num_pointers_covered, void**
 }
 
 
-orcus_string* orcus_stringify(orcus_rawdata data, uint8_t type,orcus_uint* num_pointers_covered,void*** pointers_covered) {
+orcus_string* orcus_stringify(orcus_rawdata data, orcus_type type,orcus_uint* num_pointers_covered,void*** pointers_covered) {
 	orcus_string* str = nullptr;// orcus_cstring_to_mstring((char*)"", 0);
 
 
@@ -434,7 +434,7 @@ orcus_string* orcus_stringify(orcus_rawdata data, uint8_t type,orcus_uint* num_p
 			str = orcus_cstring_to_mstring((char*)"{", 1);
 			{
 				orcus_table* t = (orcus_table*)data.p;
-				for (uint8_t i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
+				for (orcus_type i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
 					orcus_subtable st = t->data[i];
 					for (orcus_int n = 0; n < st.size; n++) {
 						orcus_string* key = orcus_stringify(st.keys[n].data, i, num_pointers_covered, pointers_covered);
@@ -963,7 +963,7 @@ int orcus_variable_deepcopy(orcus_variable* var_in, orcus_variable* var_out,orcu
 
 			newtab->enviromental = false;
 			newtab->references = 0;
-			for (uint8_t t = 0; t < ORCUS_NUMBER_OF_TYPES;t++) {
+			for (orcus_type t = 0; t < ORCUS_NUMBER_OF_TYPES;t++) {
 				orcus_subtable st = intab->data[t];
 				orcus_variable key;
 				orcus_variable value;

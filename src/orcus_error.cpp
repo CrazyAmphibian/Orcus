@@ -144,7 +144,7 @@ orcus_string* orcus_generate_error_string(orcus_state* M, const uint32_t errorco
 			orcus_mstring_addchars(out, ": memory allocation failiure.\n", 29);
 			break;
 		case ORCUS_ERROR_WRONG_TYPE:
-			snprintf(buffer, buffer_size, ": arg %zi wrong type. expected %s, got %s.\n", *data3, get_type_string((uint8_t)*data2), get_type_string((uint8_t)*data1));
+			snprintf(buffer, buffer_size, ": arg %zi wrong type. expected %s, got %s.\n", *data3, get_type_string((orcus_type)*data2), get_type_string((orcus_type)*data1));
 			orcus_mstring_addchars(out, buffer, strlen(buffer));
 			break;
 		case ORCUS_ERROR_DIV_ZERO:
@@ -154,15 +154,15 @@ orcus_string* orcus_generate_error_string(orcus_state* M, const uint32_t errorco
 			orcus_mstring_addchars(out, ": failiure to execute instruction.\n", 23);
 			break;
 		case ORCUS_ERROR_CALL_NOT_FUNCTION:
-			snprintf(buffer, buffer_size, ": attempt to call non-function value %s.\n", get_type_string((uint8_t)*data1));
+			snprintf(buffer, buffer_size, ": attempt to call non-function value %s.\n", get_type_string((orcus_type)*data1));
 			orcus_mstring_addchars(out, buffer, strlen(buffer));
 			break;
 		case ORCUS_ERROR_INVALID_INDEX:
-			snprintf(buffer, buffer_size, ": invalid index type %s.\n", get_type_string((uint8_t)*data1));
+			snprintf(buffer, buffer_size, ": invalid index type %s.\n", get_type_string((orcus_type)*data1));
 			orcus_mstring_addchars(out, buffer, strlen(buffer));
 			break;
 		case ORCUS_ERROR_INDEX_INVALID_TYPE:
-			snprintf(buffer, buffer_size, ": attempt to index invalid variable type %s.\n", get_type_string((uint8_t)*data1));
+			snprintf(buffer, buffer_size, ": attempt to index invalid variable type %s.\n", get_type_string((orcus_type)*data1));
 			orcus_mstring_addchars(out, buffer, strlen(buffer));
 			break;
 		case ORCUS_ERROR_NOT_ENOUGH_ARGS:
@@ -174,21 +174,21 @@ orcus_string* orcus_generate_error_string(orcus_state* M, const uint32_t errorco
 			orcus_mstring_addchars(out, (char*)data1, strlen((char*)data1));
 			break;
 		case ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_NUMBER:
-			snprintf(buffer, buffer_size, ": arg %zi wrong type. expected a number, got %s.\n", *data2, get_type_string((uint8_t)*data1));
+			snprintf(buffer, buffer_size, ": arg %zi wrong type. expected a number, got %s.\n", *data2, get_type_string((orcus_type)*data1));
 			orcus_mstring_addchars(out, buffer, strlen(buffer));
 			break;
 		case ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_FUNCTION:
-			snprintf(buffer, buffer_size, ": arg %zi wrong type. expected any function type, got %s.\n", *data2, get_type_string((uint8_t)*data1));
+			snprintf(buffer, buffer_size, ": arg %zi wrong type. expected any function type, got %s.\n", *data2, get_type_string((orcus_type)*data1));
 			orcus_mstring_addchars(out, buffer, strlen(buffer));
 			break;
 		case ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE:
-			snprintf(buffer, buffer_size, ": arg %zi wrong type. expected an array or table, got %s\n", *data2, get_type_string((uint8_t)*data1));
+			snprintf(buffer, buffer_size, ": arg %zi wrong type. expected an array or table, got %s\n", *data2, get_type_string((orcus_type)*data1));
 			orcus_mstring_addchars(out, buffer, strlen(buffer));
 			break;
 		case ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED:
 			{
 			orcus_string* str=orcus_tostring((orcus_variable*)data1);
-			snprintf(buffer, buffer_size, ": arg %zi wrong type. expected %s, got %s value ", *data3, get_type_string((uint8_t)*data2), get_type_string( ((orcus_variable*)data1)->type));
+			snprintf(buffer, buffer_size, ": arg %zi wrong type. expected %s, got %s value ", *data3, get_type_string((orcus_type)*data2), get_type_string( ((orcus_variable*)data1)->type));
 			orcus_mstring_addchars(out, buffer, strlen(buffer));
 			orcus_mstrings_append(out, str);
 			orcus_mstring_delete(str);

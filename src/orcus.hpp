@@ -198,14 +198,17 @@ struct orcus_function {
 };
 
 enum ORCUS_FILEFLAGS :uint8_t { //append and extended mode doesn't really impact the orcus runtime at all, so
+	ORCUS_FILEFLAG_NONE = 0,
 	ORCUS_FILEFLAG_READ = 1 << 0,
 	ORCUS_FILEFLAG_WRITE = 1 << 1,
+
+	ORCUS_FILEFLAG_READANDWRITE=ORCUS_FILEFLAG_READ | ORCUS_FILEFLAG_WRITE,
 };
 
 struct orcus_filewrapper {
 	orcus_uint references = 0;
 	FILE* file;
-	uint8_t modeflags;
+	ORCUS_FILEFLAGS modeflags;
 };
 
 

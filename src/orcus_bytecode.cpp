@@ -1284,7 +1284,7 @@ void ORCUS_BYTECODE_LEN(orcus_state* const ORCUS_CPP_restrict M) { //LENgth
 		{
 			len = 0;
 			orcus_table* t = ((orcus_table*)var->data.p);
-			for (uint8_t i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
+			for (orcus_type i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
 				len += t->data[i].size;
 			}
 			orcus_release_var(var);
