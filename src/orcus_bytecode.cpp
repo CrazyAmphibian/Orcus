@@ -849,7 +849,10 @@ void ORCUS_BYTECODE_SET(orcus_state* const ORCUS_CPP_restrict M) {
 	default:
 		orcus_custom_typedef* def = orcus_get_type_def(table->type);
 		if (def && def->set_keyvar) {
-			def->set_keyvar(table, key, value);
+			if (!def->set_keyvar(table, key, value)) {
+				orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE_VARIABLEPROVIDED, table, 1);
+				return;
+			}
 		}
 		else {
 			orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE_VARIABLEPROVIDED, table, 1);
@@ -891,7 +894,10 @@ void ORCUS_BYTECODE_GET(orcus_state* const ORCUS_CPP_restrict M) {
 	default:
 		orcus_custom_typedef* def = orcus_get_type_def(table->type);
 		if (def && def->get_keyvar) {
-			def->get_keyvar(table,key,&value);
+			if (!def->get_keyvar(table, key, &value)) {
+				orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE_VARIABLEPROVIDED, table, 1);
+				return;
+			}
 		}
 		else {
 			orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE_VARIABLEPROVIDED, table, 1);

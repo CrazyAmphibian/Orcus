@@ -15,7 +15,7 @@
 <tr>
 	<td><a href="manual_2.7.html">2.7 error throwing</a></td>
 	<td><a href="manual_2.8.html">2.8 complete C++ API</a></td>
-	<td><a href="manual_2.9.html"></a></td>
+	<td><a href="manual_2.9.html">2.9 Custom types</a></td>
 </tr>
 </table>
 
@@ -513,6 +513,21 @@ this is a complete list of every function or inline provided in orcus.hpp, as we
 	</p>
 	<p>
 		clears all data associated with a function pointer, but does not free the pointer.
+	</p>
+	
+	<p class="codeblock">
+		orcus_type orcus_register_new_type();
+	</p>
+	<p>
+		tries to register a new custom type. if successful, the type number is returned, otherwise 0/ORCUS_TYPE_NIL is returned.
+	</p>
+	
+	<p class="codeblock">
+		orcus_custom_typedef* orcus_get_type_def(orcus_type type);
+	</p>
+	<p>
+		returns a pointer to a custom type's definition given a numerical type.<br>
+		if the type number is not defined as a custom type, nullptr is returned instead.
 	</p>
 	
 </div>
