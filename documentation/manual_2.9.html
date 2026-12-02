@@ -67,6 +67,7 @@ Below is syntax and usage guidelines for all custom function types.
 //called when trying to convert your variable into a string representation.<br>
 //upon failure, should return nullptr.<br>
 //takes a pointer to variable struct.<br>
+//if not provided, the type_name def variable is used instead.
 <br>
 orcus_string* orcus_customtype_tostring(const orcus_variable* in){ };<br>
 </p>
@@ -75,6 +76,7 @@ orcus_string* orcus_customtype_tostring(const orcus_variable* in){ };<br>
 //called when modifying reference counts. positive num means adding refs, negative means reducing.<br>
 //reference counting should never fail, and always be respected by types. do not free data in this function.<br>
 //takes a pointer to variable struct, as well as an integer.<br>
+//if not provided, no code will be run
 <br>
 void orcus_customtype_modifyrefs(const orcus_variable* in, const orcus_int num) {};
 </p>
@@ -84,6 +86,7 @@ void orcus_customtype_modifyrefs(const orcus_variable* in, const orcus_int num) 
 //called when a variable is an a position where it could (but is not guaranteed to) be freed.<br>
 //this function should never fail, but is not required to free data if it is still referenced.<br>
 //takes a pointer to variable struct.<br>
+//if not provided, no code will be run
 <br>
 void orcus_customtype_free(const orcus_variable* in) {};
 </p>
@@ -93,6 +96,7 @@ void orcus_customtype_free(const orcus_variable* in) {};
 //called when a variable's length is requested<br>
 //this function should never fail, even if the data is empty. use 0 for that instead.<br>
 //takes a pointer to variable struct.<br>
+//if not provided, an invalid indexing error will be thrown when trying to get the length
 <br>
 orcus_int orcus_customtype_length(const orcus_variable* in) {};
 </p>
@@ -101,6 +105,7 @@ orcus_int orcus_customtype_length(const orcus_variable* in) {};
 //called when a variable is attempting to be indexed<br>
 //a boolean should return if the value was actually retrieved. should be true even if a placeholder (eg nil) was set. should return false if your type didn't support the index.<br>
 //takes 3 pointers to variable struct. the third pointer should be modified by this function to output data.<br>
+//if not provided, a wrong type error will be thrown when trying to index
 <br>
 bool orcus_customtype_get_varkey(const orcus_variable* object, orcus_variable* key, orcus_variable* value) {};
 </p>
@@ -109,6 +114,7 @@ bool orcus_customtype_get_varkey(const orcus_variable* object, orcus_variable* k
 //called when a variable is attempting to have a value set<br>
 //a boolean should return if the value was actually set. false should be returned if an error occured, or your type doesn't support the index.<br>
 //takes 3 pointers to variable struct. the second pointer (key) should either have its reference count increased, or be checked for freeing using orcus_release_var. the value should have its reference count increased if applicable to the type.<br>
+//if not provided, a wrong type error will be thrown when trying to set
 <br>
 bool orcus_customtype_set_varkey(const orcus_variable* object, orcus_variable* key, orcus_variable* value) {};
 </p>
