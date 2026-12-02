@@ -223,8 +223,8 @@ orcus_table* orcus_newtable() {
 
 	orcus_table* newt = (orcus_table*)malloc(sizeof(orcus_table));
 	if (newt == nullptr) return nullptr;
-	newt->data=(orcus_subtable*)malloc(sizeof(orcus_subtable) * ORCUS_MAXIMUM_NUMBER_OF_TYPES);
-	if (!newt->data)return nullptr;
+	//newt->data=(orcus_subtable*)malloc(sizeof(orcus_subtable) * ORCUS_MAXIMUM_NUMBER_OF_TYPES);
+	//if (!newt->data)return nullptr;
 	memset(newt->data, 0, sizeof(orcus_subtable)* ORCUS_MAXIMUM_NUMBER_OF_TYPES);
 	/* use this for later if non-zerod values are needed.
 	for (orcus_type i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
@@ -249,11 +249,11 @@ void orcus_destroytable(orcus_table* const table) { //not ideal, but it works. k
 		free(st.keys);
 		free(st.values);
 	}
-	free(table->data);
+	//free(table->data);
 	free(table);
 }
 
-void orcus_cleartable(const orcus_table* const table) {
+void orcus_cleartable(orcus_table* const table) {
 	for (orcus_type i = 0; i < ORCUS_NUMBER_OF_TYPES; i++) {
 		orcus_subtable st = table->data[i];
 		for (orcus_int i2 = 0; i2 < st.size; i2++) {
