@@ -278,6 +278,9 @@ const orcus_type ORCUS_LAST_STOCK_TYPE = ORCUS_TYPE_THREAD;
 typedef orcus_string* (*orcus_customtype_tostring) (const orcus_variable* in);
 typedef void (*orcus_customtype_modifyrefs) (const orcus_variable* in, const orcus_int num);
 typedef void (*orcus_customtype_free) (const orcus_variable* in);
+typedef orcus_int (*orcus_customtype_length) (const orcus_variable* in);
+typedef bool (*orcus_customtype_get_varkey) (const orcus_variable* object, orcus_variable* key, orcus_variable* value);
+typedef bool (*orcus_customtype_set_varkey) (const orcus_variable* object, orcus_variable* key, orcus_variable* value);
 
 struct orcus_custom_typedef {
 	orcus_type type_number = ORCUS_TYPE_NIL;
@@ -285,6 +288,9 @@ struct orcus_custom_typedef {
 	orcus_customtype_tostring on_tostring = nullptr;
 	orcus_customtype_modifyrefs on_modifyref = nullptr;
 	orcus_customtype_free on_free = nullptr;
+	orcus_customtype_length get_length = nullptr;
+	orcus_customtype_get_varkey get_keyvar = nullptr;
+	orcus_customtype_set_varkey set_keyvar = nullptr;
 };
 extern orcus_custom_typedef* ORCUS_CUSTOM_TYPES;
 
