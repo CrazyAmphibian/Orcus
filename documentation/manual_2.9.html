@@ -38,6 +38,7 @@ struct orcus_custom_typedef {<br>
 &emsp;&emsp;	orcus_customtype_length get_length = nullptr;<br>
 &emsp;&emsp;	orcus_customtype_get_varkey get_keyvar = nullptr;<br>
 &emsp;&emsp;	orcus_customtype_set_varkey set_keyvar = nullptr;<br>
+&emsp;&emsp;	orcus_customtype_get_equality get_equal = nullptr;<br>
 };<br>
 </p>
 
@@ -117,6 +118,15 @@ bool orcus_customtype_get_varkey(const orcus_variable* object, orcus_variable* k
 //if not provided, a wrong type error will be thrown when trying to set
 <br>
 bool orcus_customtype_set_varkey(const orcus_variable* object, orcus_variable* key, orcus_variable* value) {};
+</p>
+
+<p class="codeblock">
+//called when a variable is checked against another variable as the same, almost always the two varaibles will be of the same type.<br>
+//a boolean should return if the variables are equal.<br>
+//takes 2 variable pointers, consisting of the 2 values to compare<br>
+//if not provided, the pointer data of the variables will be compared instead.
+<br>
+bool orcus_customtype_get_equality(const orcus_variable* var1, const orcus_variable* var2) {};
 </p>
 
 </body>

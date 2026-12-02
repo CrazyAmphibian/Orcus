@@ -281,6 +281,7 @@ typedef void (*orcus_customtype_free) (const orcus_variable* in);
 typedef orcus_int (*orcus_customtype_length) (const orcus_variable* in);
 typedef bool (*orcus_customtype_get_varkey) (const orcus_variable* object, orcus_variable* key, orcus_variable* value);
 typedef bool (*orcus_customtype_set_varkey) (const orcus_variable* object, orcus_variable* key, orcus_variable* value);
+typedef bool (*orcus_customtype_get_equality) (const orcus_variable* var1, const orcus_variable* var2);
 
 struct orcus_custom_typedef {
 	orcus_type type_number = ORCUS_TYPE_NIL;
@@ -291,6 +292,7 @@ struct orcus_custom_typedef {
 	orcus_customtype_length get_length = nullptr;
 	orcus_customtype_get_varkey get_keyvar = nullptr;
 	orcus_customtype_set_varkey set_keyvar = nullptr;
+	orcus_customtype_get_equality get_equal = nullptr;
 };
 extern orcus_custom_typedef* ORCUS_CUSTOM_TYPES;
 

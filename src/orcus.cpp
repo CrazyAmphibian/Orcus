@@ -1382,6 +1382,33 @@ bool orcus_vars_equal(const orcus_variable* const var1, const orcus_variable* co
 		return false;
 	}
 
+	switch (var1->type) {
+		case ORCUS_TYPE_STRING:
+			return var1->data.i == var2->data.i || orcus_mstrings_equal((orcus_string*)var1->data.p, (orcus_string*)var2->data.p);
+		case ORCUS_TYPE_NIL:
+		case ORCUS_TYPE_INT:
+		case ORCUS_TYPE_FLOAT:
+		case ORCUS_TYPE_BOOL:
+		case ORCUS_TYPE_TABLE:
+		case ORCUS_TYPE_ARRAY:
+		case ORCUS_TYPE_FILE:
+		case ORCUS_TYPE_THREAD:
+		case ORCUS_TYPE_FUNCTION:
+		case ORCUS_TYPE_CFUNC:
+			return var1->data.i == var2->data.i;
+		default:
+			{
+			orcus_custom_typedef* def= orcus_get_type_def(var1->type);
+			if (def && def->get_equal) {
+				return def->get_equal(var1,var2);
+			}
+			else {
+				return var1->data.i == var2->data.i;
+			}
+			}
+			
+	}
+
 	if (var1->type == ORCUS_TYPE_STRING) {
 		return var1->data.i==var2->data.i || orcus_mstrings_equal( (orcus_string*)var1->data.p, (orcus_string*)var2->data.p);
 	}
