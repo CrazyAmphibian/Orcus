@@ -1293,6 +1293,9 @@ orcus_string* orcus_tostring(const orcus_variable* const ORCUS_CPP_restrict var)
 		if (def && def->on_tostring) {
 			tstr = def->on_tostring(var);
 		}
+		else if (def && def->type_name) {
+			tstr = orcus_cstring_const_to_mstring(def->type_name, strlen(def->type_name));
+		}
 		else {
 			tstr = orcus_cstring_const_to_mstring((char*)"unknown", 7);
 		}
