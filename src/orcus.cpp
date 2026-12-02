@@ -23,7 +23,7 @@
 #include "libs/orcus_lib_table.hpp"
 #include "libs/orcus_lib_debug.hpp"
 
-unsigned short ORCUS_NUMBER_OF_TYPES = 11; //VERY IMPORTANT that this is kept at the proper number.
+unsigned short ORCUS_NUMBER_OF_TYPES = ORCUS_LAST_STOCK_TYPE+1; //VERY IMPORTANT that this is kept at the proper number.
 orcus_custom_typedef* ORCUS_CUSTOM_TYPES = nullptr;
 
 orcus_type orcus_register_new_type() {
@@ -34,6 +34,7 @@ orcus_type orcus_register_new_type() {
 	ORCUS_CUSTOM_TYPES = (orcus_custom_typedef*)nptr;
 	memset(ORCUS_CUSTOM_TYPES+typeindex, 0, sizeof(orcus_custom_typedef)); //clear memory to 0
 	(ORCUS_CUSTOM_TYPES + typeindex)->type_number = ORCUS_NUMBER_OF_TYPES;
+	(ORCUS_CUSTOM_TYPES + typeindex)->type_name = "Custom Type";
 	ORCUS_NUMBER_OF_TYPES++;
 	return (ORCUS_CUSTOM_TYPES + typeindex)->type_number;
 }
