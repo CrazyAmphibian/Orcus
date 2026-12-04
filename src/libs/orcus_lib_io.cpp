@@ -906,10 +906,10 @@ enum orcus_serialize_types:unsigned char{
 
 const size_t char_array_blocksize = 16;
 inline bool check_chars_preallocation(unsigned char** chars, orcus_int* num_chars, orcus_int* chars_allocated, orcus_int chars_requested) {
-	orcus_int defecit = *num_chars + chars_requested - *chars_allocated;
+	orcus_int defecit = (*num_chars) + chars_requested - (*chars_allocated);
 	if (defecit>0) {
 		orcus_int blocks_needed = (defecit + char_array_blocksize - 1) / char_array_blocksize;
-		void* nptr=realloc(*chars, (size_t)(*chars_allocated + (char_array_blocksize * blocks_needed) ) );
+		void* nptr=realloc(*chars, (size_t)((*chars_allocated) + (char_array_blocksize * blocks_needed) ) );
 		if (!nptr)return false;
 		*chars = (unsigned char*)nptr;
 		(*chars_allocated) += char_array_blocksize * blocks_needed;
@@ -1229,19 +1229,19 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 				(*chars)[*num_chars] = SERIALIZED_ARRAY_SIZEEMPTY;
 				(*num_chars)++;
 			}
-			else if (num_elements < UCHAR_MAX) {
+			else if (num_elements <= UCHAR_MAX) {
 				(*chars)[*num_chars] = SERIALIZED_ARRAY_SIZE8;
 				(*num_chars)++;
 				(*chars)[*num_chars] = (unsigned char)num_elements;
 				(*num_chars)++;
 			}
-			else if (num_elements < USHRT_MAX) {
+			else if (num_elements <= USHRT_MAX) {
 				(*chars)[*num_chars] = SERIALIZED_ARRAY_SIZE16;
 				(*num_chars)++;
 				unsigned short data = num_elements;
 				if (!serial_write_var_16(&data, chars, num_chars, chars_allocated))return false;
 			}
-			else if (num_elements < UINT_MAX) {
+			else if (num_elements <= UINT_MAX) {
 				(*chars)[*num_chars] = SERIALIZED_ARRAY_SIZE32;
 				(*num_chars)++;
 				unsigned int data = num_elements;
@@ -1295,6 +1295,7 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 								if (serialize_var_isreferencable(&var)) {
 									orcus_uint n = (check_pointer_serial(&var, num_pointers_covered, pointerscovered));
 									if (n) {
+										if (!check_chars_preallocation(chars, num_chars, chars_allocated, 9))return false;
 										n--;
 										if (n <= UCHAR_MAX) {
 											unsigned char d = n;
@@ -1362,19 +1363,19 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 					(*chars)[*num_chars] = SERIALIZED_TABLE_SIZEEMPTY;
 					(*num_chars)++;
 				}
-				else if (num_elements < UCHAR_MAX) {
+				else if (num_elements <= UCHAR_MAX) {
 					(*chars)[*num_chars] = SERIALIZED_TABLE_SIZE8;
 					(*num_chars)++;
 					(*chars)[*num_chars] = (unsigned char)num_elements;
 					(*num_chars)++;
 				}
-				else if (num_elements < USHRT_MAX) {
+				else if (num_elements <= USHRT_MAX) {
 					(*chars)[*num_chars] = SERIALIZED_TABLE_SIZE16;
 					(*num_chars)++;
 					unsigned short data = num_elements;
 					if (!serial_write_var_16(&data, chars, num_chars, chars_allocated))return false;
 				}
-				else if (num_elements < UINT_MAX) {
+				else if (num_elements <= UINT_MAX) {
 					(*chars)[*num_chars] = SERIALIZED_TABLE_SIZE32;
 					(*num_chars)++;
 					unsigned int data = num_elements;
@@ -1393,6 +1394,7 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 							if(serialize_var_isreferencable(st.keys+i)){
 								orcus_uint n = (check_pointer_serial(st.keys+i, num_pointers_covered, pointerscovered));
 								if (n) {
+									if (!check_chars_preallocation(chars, num_chars, chars_allocated, 9))return false;
 									n--;
 									if (n <= UCHAR_MAX) {
 										unsigned char d = n;
@@ -1431,6 +1433,7 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 							if (serialize_var_isreferencable(st.values + i)) {
 								orcus_uint n = (check_pointer_serial(st.values+i, num_pointers_covered, pointerscovered));
 								if (n) {
+									if (!check_chars_preallocation(chars, num_chars, chars_allocated, 9))return false;
 									n--;
 									if (n <= UCHAR_MAX) {
 										unsigned char d = n;
@@ -1987,6 +1990,7 @@ bool orcus_deserialize_variable(orcus_variable* out,const unsigned char* chars,c
 			}
 #endif
 			read_forward_var:
+			printf("%zu\n", var_index);
 			*out = (*storedvars)[var_index];
 			}
 			return true;
