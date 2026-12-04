@@ -1990,7 +1990,6 @@ bool orcus_deserialize_variable(orcus_variable* out,const unsigned char* chars,c
 			}
 #endif
 			read_forward_var:
-			printf("%zu\n", var_index);
 			*out = (*storedvars)[var_index];
 			}
 			return true;
