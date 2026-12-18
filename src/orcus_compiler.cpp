@@ -1923,7 +1923,7 @@ orcus_int m_compile_read_var_statment(compiler_function* f, compiler_token* toke
 		}
 		else if(vitokc){
 			clear_compiler_function(&func_call);
-			f->num_args_out--;
+			if (firstpass)f->num_args_out--;
 			merge_compiler_functions_nofree(&func_complete, &func_var); clear_compiler_function(&func_var);
 			merge_compiler_functions_nofree(&func_complete, &func_index); clear_compiler_function(&func_index);
 		}
