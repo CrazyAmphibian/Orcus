@@ -11,6 +11,9 @@ void orcus_lib_array_remove(orcus_state* const ORCUS_CPP_restrict M, const orcus
 void orcus_lib_array_swap(orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_in, const orcus_int args_out);
 void orcus_lib_array_sort(orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_in, const orcus_int args_out);
 void orcus_lib_array_concat(orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_in, const orcus_int args_out);
+void orcus_lib_array_totable(orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_in, const orcus_int args_out);
+void orcus_lib_array_hasvalue(orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_in, const orcus_int args_out);
+void orcus_lib_array_keyswithvalue(orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_in, const orcus_int args_out);
 
 const orcus_int orcus_sort_greater_to_lesser = 1;
 const orcus_int orcus_sort_lesser_to_greater = 2;

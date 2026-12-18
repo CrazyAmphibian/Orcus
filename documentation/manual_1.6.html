@@ -149,5 +149,60 @@
 	</p>
 </div>
 <br>
+
+<div>
+	<h3 class="function"><span class="type">table</span> totable  ( <span class="type">array</span> array )</h3>
+	
+	<p>
+		creates and returns a new table, copying all values stored in the provided array.<br>
+		preserves negative indexes, but will skip nil values.<br>
+		returns an empty table if the provided array is empty.<br>
+	</p>
+	
+	<p class="codeblock">
+		a=["hello",1,true]<br>
+		array.totable(a) //returns {0="hello",1=1,2=true}
+	</p>
+</div>
+<br>
+
+<div>
+	<h3 class="function"><span class="type">bool</span>, <span class="type">int</span>|<span class="type">nil</span> hasvalue  ( <span class="type">array</span> array, <span class="type">variable</span> value )</h3>
+	
+	<p>
+		returns if an array is storing the provided value.<br>
+		returns a boolean if it does, as well as the index as an integer. Otherwise, returns false and nil.<br>
+		only returns the first found occurrence of the variable.<br>
+		if value is nil, the function will always fail to find an associated index.<br>
+	</p>
+	
+	<p class="codeblock">
+		a=["hello",1,true]<br>
+		array.hasvalue(a,1) //returns true, 1<br>
+		array.hasvalue(a,true) //returns true, 2<br>
+		array.hasvalue(a,-20) //returns false, nil<br>
+	</p>
+</div>
+<br>
+
+<div>
+	<h3 class="function"><span class="type">int</span>, <span class="type">array</span> keyswithvalue  ( <span class="type">array</span> array, <span class="type">variable</span> value )</h3>
+	
+	<p>
+		returns all indexes where the associated value matches the provided.<br>
+		returns how many indexes matched with the provided value, as well as an array containing all indexes which did.<br>
+		if value is nil, the function will always fail to find an associated index, and returns 0 and an empty array.<br>
+	</p>
+	
+	<p class="codeblock">
+		a=["a","b","b","a","d"]<br>
+		array.keyswithvalue(a,"a") //returns 2, [0,3]<br>
+		array.keyswithvalue(a,"b") //returns 2, [1,2]<br>
+		array.keyswithvalue(a,"d") //returns 1, [4]<br>
+		array.keyswithvalue(a,"c") //returns 0, []<br>
+	</p>
+</div>
+<br>
+
 </body>
 </html>

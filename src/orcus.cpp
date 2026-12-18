@@ -1912,6 +1912,9 @@ static void __attribute__((constructor)) dynamic_lib_load() {
 	orcus_register_library(orcus_lib_array_swap, "swap", "array");
 	orcus_register_library(orcus_lib_array_sort, "sort", "array");
 	orcus_register_library(orcus_lib_array_concat, "concat", "array");
+	orcus_register_library(orcus_lib_array_totable, "totable", "array");
+	orcus_register_library(orcus_lib_array_hasvalue, "hasvalue", "array");
+	orcus_register_library(orcus_lib_array_keyswithvalue, "keyswithvalue", "array");
 
 	orcus_register_library((void*)&orcus_sort_greater_to_lesser, "SORTING_GREATER_TO_LESSER", "array", ORCUS_TYPE_INT);
 	orcus_register_library((void*)&orcus_sort_lesser_to_greater, "SORTING_LESSER_TO_GREATER", "array", ORCUS_TYPE_INT);

@@ -738,8 +738,8 @@ void orcus_lib_array_concat(orcus_state* const ORCUS_CPP_restrict M, const orcus
 		return;
 	}
 	if (!args_out) { 
-		orcus_discard_top_of_stack(M);
-		orcus_discard_top_of_stack(M);
+		orcus_release_var(&var_str);
+		orcus_release_var(&var_array);
 		return;
 	}
 
@@ -770,4 +770,371 @@ void orcus_lib_array_concat(orcus_state* const ORCUS_CPP_restrict M, const orcus
 	orcus_pushstack(M, &var_str);
 
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out,1);
+}
+
+orcus_uint array_num_notnil_elements(orcus_array* arr) {
+	orcus_uint n = 0;
+	if (arr->values) {
+#ifdef ORCUS_64BIT
+		for (int i1 = 0; i1 < ORCUS_SIZE_SUBARRAY_1; i1++) {
+			orcus_variable***** const st1 = arr->values[i1];
+			if (!st1)continue;
+			for (int i2 = 0; i2 < ORCUS_SIZE_SUBARRAY_2; i2++) {
+				orcus_variable**** const st2 = st1[i2];
+				if (!st2)continue;
+				for (int i3 = 0; i3 < ORCUS_SIZE_SUBARRAY_3; i3++) {
+					orcus_variable*** const st3 = st2[i3];
+					if (!st3)continue;
+					for (int i4 = 0; i4 < ORCUS_SIZE_SUBARRAY_4; i4++) {
+						orcus_variable** const st4 = st3[i4];
+						if (!st4)continue;
+						for (int i5 = 0; i5 < ORCUS_SIZE_SUBARRAY_5; i5++) {
+							orcus_variable* const st5 = st4[i5];
+							if (!st5)continue;
+							for (int i6 = 0; i6 < ORCUS_SIZE_SUBARRAY_6; i6++) {
+								orcus_variable const var = st5[i6];
+#else
+		for (int i1 = 0; i1 < ORCUS_SIZE_SUBARRAY_1; i1++) {
+			orcus_variable** const st1 = arr->values[i1];
+			if (!st1)continue;
+			for (int i2 = 0; i2 < ORCUS_SIZE_SUBARRAY_2; i2++) {
+				orcus_variable* const st2 = st1[i2];
+				if (!st2)continue;
+				for (int i3 = 0; i3 < ORCUS_SIZE_SUBARRAY_3; i3++) {
+					orcus_variable const var = st2[i3];
+#endif
+					if (var.type) {
+						n++;
+					}
+
+#ifdef ORCUS_64BIT
+				}
+			}
+		}
+							}
+						}
+					}
+#else
+				}
+			}
+		}
+#endif				
+	}
+	return n;
+}
+
+void orcus_lib_array_totable(orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_in, const orcus_int args_out) {
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(M, args_in, 1)) {
+		ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out);
+		return;
+	}
+
+	orcus_variable var_array;
+	orcus_popstack(M, &var_array);
+	if (var_array.type != ORCUS_TYPE_ARRAY) {
+		orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &var_array, ORCUS_TYPE_ARRAY, 1);
+		return;
+	}
+	if (!args_out) {
+		orcus_release_var(&var_array);
+		return;
+	}
+
+	orcus_table* ntab = orcus_newtable();
+	orcus_subtable* st = ntab->data + ORCUS_TYPE_INT;
+
+	orcus_array* arr = (orcus_array*)var_array.data.p;
+	orcus_uint n = array_num_notnil_elements(arr);
+
+	if (n) {
+
+		void* nptr;
+		nptr = realloc(st->keys, sizeof(orcus_variable) * n);
+		if (!nptr) {
+			orcus_raise_error(M, ORCUS_ERROR_ALLOCATION);
+			orcus_destroytable(ntab);
+			return;
+		}
+		st->keys = (orcus_variable*)nptr;
+		nptr = realloc(st->values, sizeof(orcus_variable) * n);
+		if (!nptr) {
+			orcus_raise_error(M, ORCUS_ERROR_ALLOCATION);
+			orcus_destroytable(ntab);
+			return;
+		}
+		st->values = (orcus_variable*)nptr;
+		st->size = n;
+
+		orcus_uint i = 0;
+		if (arr->values) {
+#ifdef ORCUS_64BIT
+			for (int i1 = 0; i1 < ORCUS_SIZE_SUBARRAY_1; i1++) {
+				orcus_variable***** const st1 = arr->values[i1];
+				if (!st1)continue;
+				for (int i2 = 0; i2 < ORCUS_SIZE_SUBARRAY_2; i2++) {
+					orcus_variable**** const st2 = st1[i2];
+					if (!st2)continue;
+					for (int i3 = 0; i3 < ORCUS_SIZE_SUBARRAY_3; i3++) {
+						orcus_variable*** const st3 = st2[i3];
+						if (!st3)continue;
+						for (int i4 = 0; i4 < ORCUS_SIZE_SUBARRAY_4; i4++) {
+							orcus_variable** const st4 = st3[i4];
+							if (!st4)continue;
+							for (int i5 = 0; i5 < ORCUS_SIZE_SUBARRAY_5; i5++) {
+								orcus_variable* const st5 = st4[i5];
+								if (!st5)continue;
+								for (int i6 = 0; i6 < ORCUS_SIZE_SUBARRAY_6; i6++) {
+									orcus_variable const var = st5[i6];
+#else
+			for (int i1 = 0; i1 < ORCUS_SIZE_SUBARRAY_1; i1++) {
+				orcus_variable** const st1 = arr->values[i1];
+				if (!st1)continue;
+				for (int i2 = 0; i2 < ORCUS_SIZE_SUBARRAY_2; i2++) {
+					orcus_variable* const st2 = st1[i2];
+					if (!st2)continue;
+					for (int i3 = 0; i3 < ORCUS_SIZE_SUBARRAY_3; i3++) {
+						orcus_variable const var = st2[i3];
+#endif
+						if (var.type) {
+
+							orcus_increment_variable_refrence_count(&var);
+							st->values[i] = var;
+							orcus_variable intermed;
+							intermed.type = ORCUS_TYPE_INT;
+#ifdef ORCUS_64BIT
+							intermed.data.i = orcus_reconstruct_array_index(i1, i2, i3, i4, i5, i6);
+#else
+							intermed.data.i = orcus_reconstruct_array_index(i1, i2, i3);
+#endif
+							st->keys[i] = intermed;
+							i++;
+						}
+
+#ifdef ORCUS_64BIT
+								}
+							}
+						}
+					}
+				}
+			}
+#else
+					}
+				}
+			}
+#endif				
+		}
+	
+	}
+
+	orcus_release_var(&var_array);
+
+	orcus_variable out;
+	out.type = ORCUS_TYPE_TABLE;
+	out.data.p = ntab;
+	orcus_pushstack(M,&out);
+
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out, 1);
+}
+
+
+void orcus_lib_array_hasvalue(orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_in, const orcus_int args_out) {
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(M, args_in, 2)) {
+		ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out);
+		return;
+	}
+	orcus_variable var_value;
+	orcus_popstack(M, &var_value);
+
+	orcus_variable var_array;
+	orcus_popstack(M, &var_array);
+	if (var_array.type != ORCUS_TYPE_ARRAY) {
+		orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &var_array, ORCUS_TYPE_ARRAY, 1);
+		return;
+	}
+	if (!args_out) {
+		orcus_release_var(&var_value);
+		orcus_release_var(&var_array);
+		return;
+	}
+
+	orcus_array* arr = (orcus_array*)var_array.data.p;
+
+	orcus_variable key;
+	orcus_variable found;
+	found.type = ORCUS_TYPE_BOOL;
+
+
+	if (arr->values) {
+#ifdef ORCUS_64BIT
+		for (int i1 = 0; i1 < ORCUS_SIZE_SUBARRAY_1; i1++) {
+			orcus_variable***** const st1 = arr->values[i1];
+			if (!st1)continue;
+			for (int i2 = 0; i2 < ORCUS_SIZE_SUBARRAY_2; i2++) {
+				orcus_variable**** const st2 = st1[i2];
+				if (!st2)continue;
+				for (int i3 = 0; i3 < ORCUS_SIZE_SUBARRAY_3; i3++) {
+					orcus_variable*** const st3 = st2[i3];
+					if (!st3)continue;
+					for (int i4 = 0; i4 < ORCUS_SIZE_SUBARRAY_4; i4++) {
+						orcus_variable** const st4 = st3[i4];
+						if (!st4)continue;
+						for (int i5 = 0; i5 < ORCUS_SIZE_SUBARRAY_5; i5++) {
+							orcus_variable* const st5 = st4[i5];
+							if (!st5)continue;
+							for (int i6 = 0; i6 < ORCUS_SIZE_SUBARRAY_6; i6++) {
+								orcus_variable const var = st5[i6];
+#else
+		for (int i1 = 0; i1 < ORCUS_SIZE_SUBARRAY_1; i1++) {
+			orcus_variable** const st1 = arr->values[i1];
+			if (!st1)continue;
+			for (int i2 = 0; i2 < ORCUS_SIZE_SUBARRAY_2; i2++) {
+				orcus_variable* const st2 = st1[i2];
+				if (!st2)continue;
+				for (int i3 = 0; i3 < ORCUS_SIZE_SUBARRAY_3; i3++) {
+					orcus_variable const var = st2[i3];
+#endif
+					if (var.type && orcus_vars_equal(&var_value,&var)) {
+
+						found.data.i = 1;
+						key.type = ORCUS_TYPE_INT;
+#ifdef ORCUS_64BIT
+						key.data.i = orcus_reconstruct_array_index(i1, i2, i3, i4, i5, i6);
+#else
+						key.data.i = orcus_reconstruct_array_index(i1, i2, i3);
+#endif
+						goto exit;
+					}
+
+#ifdef ORCUS_64BIT
+				}
+			}
+		}
+							}
+						}
+					}
+#else
+				}
+			}
+		}
+#endif				
+	}
+
+
+	key.type = ORCUS_TYPE_NIL;
+	key.data.i = 0;
+	found.data.i = 0;
+	exit:
+
+	orcus_release_var(&var_array);
+	orcus_release_var(&var_value);
+
+	orcus_pushstack(M, &found);
+	if(args_out>1 || args_out<0)orcus_pushstack(M, &key);
+
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out, 2);
+}
+
+
+void orcus_lib_array_keyswithvalue(orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_in, const orcus_int args_out) {
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(M, args_in, 2)) {
+		ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out);
+		return;
+	}
+	orcus_variable var_value;
+	orcus_popstack(M, &var_value);
+
+	orcus_variable var_array;
+	orcus_popstack(M, &var_array);
+	if (var_array.type != ORCUS_TYPE_ARRAY) {
+		orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &var_array, ORCUS_TYPE_ARRAY, 1);
+		orcus_release_var(&var_value);
+		return;
+	}
+	if (!args_out) {
+		orcus_release_var(&var_value);
+		orcus_release_var(&var_array);
+		return;
+	}
+
+	orcus_array* arr = (orcus_array*)var_array.data.p;
+
+	orcus_array* arr_keys = orcus_newarray();
+	if (!arr_keys) {
+		orcus_raise_error(M, ORCUS_ERROR_ALLOCATION);
+		orcus_release_var(&var_value);
+		orcus_release_var(&var_array);
+		return;
+	}
+
+	orcus_variable keys;
+	keys.type = ORCUS_TYPE_ARRAY;
+	keys.data.p = arr_keys;
+	orcus_variable count;
+	count.type = ORCUS_TYPE_INT;
+	count.data.i = 0;
+
+
+	if (arr->values) {
+#ifdef ORCUS_64BIT
+		for (int i1 = 0; i1 < ORCUS_SIZE_SUBARRAY_1; i1++) {
+			orcus_variable***** const st1 = arr->values[i1];
+			if (!st1)continue;
+			for (int i2 = 0; i2 < ORCUS_SIZE_SUBARRAY_2; i2++) {
+				orcus_variable**** const st2 = st1[i2];
+				if (!st2)continue;
+				for (int i3 = 0; i3 < ORCUS_SIZE_SUBARRAY_3; i3++) {
+					orcus_variable*** const st3 = st2[i3];
+					if (!st3)continue;
+					for (int i4 = 0; i4 < ORCUS_SIZE_SUBARRAY_4; i4++) {
+						orcus_variable** const st4 = st3[i4];
+						if (!st4)continue;
+						for (int i5 = 0; i5 < ORCUS_SIZE_SUBARRAY_5; i5++) {
+							orcus_variable* const st5 = st4[i5];
+							if (!st5)continue;
+							for (int i6 = 0; i6 < ORCUS_SIZE_SUBARRAY_6; i6++) {
+								orcus_variable const var = st5[i6];
+#else
+		for (int i1 = 0; i1 < ORCUS_SIZE_SUBARRAY_1; i1++) {
+			orcus_variable** const st1 = arr->values[i1];
+			if (!st1)continue;
+			for (int i2 = 0; i2 < ORCUS_SIZE_SUBARRAY_2; i2++) {
+				orcus_variable* const st2 = st1[i2];
+				if (!st2)continue;
+				for (int i3 = 0; i3 < ORCUS_SIZE_SUBARRAY_3; i3++) {
+					orcus_variable const var = st2[i3];
+#endif
+					if (var.type && orcus_vars_equal(&var_value, &var)) {
+						orcus_variable k;
+						k.type = ORCUS_TYPE_INT;
+#ifdef ORCUS_64BIT
+						k.data.i = orcus_reconstruct_array_index(i1, i2, i3, i4, i5, i6);
+#else
+						k.data.i = orcus_reconstruct_array_index(i1, i2, i3);
+#endif
+						orcus_setarray(arr_keys, &k, count.data.i);
+						count.data.i++;
+					}
+
+#ifdef ORCUS_64BIT
+				}
+			}
+		}
+							}
+						}
+					}
+#else
+				}
+			}
+		}
+#endif				
+	}
+
+
+	orcus_release_var(&var_array);
+	orcus_release_var(&var_value);
+
+	orcus_pushstack(M, &count);
+	if (args_out > 1 || args_out < 0)orcus_pushstack(M, &keys);
+
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out, 2);
 }
