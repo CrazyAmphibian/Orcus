@@ -59,6 +59,13 @@ inline bool ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(orcus_state* const 
 	return false;
 }
 
+//if you should emit an output arg. third parameter starts at 1, eg should the 1st arg be put onto the stack. same scheme as errors, where we start at 1. deal with it.
+inline bool ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(const orcus_int args_out, const orcus_int arg_number) {
+	if (args_out < 0)return true;
+	if (args_out>=arg_number)return true;
+	return false;
+}
+
 //pretty simple will output any args that haven't been outputted. is nil.
 inline bool ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_out, const orcus_int sent_args=0) {
 	if (args_out <= 0)return true;
