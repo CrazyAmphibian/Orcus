@@ -441,8 +441,10 @@
 	</p>
 	
 	<p class="codeblock">
-		io.read(f,io.size(f)\2) //reads the first half of the file.<br>
-		io.read(f,nil,io.size(f)\2) //then, the second half<br>
+		io.read_json("[{\"name\":\"Mike\",\"age\":20},<br>
+		{\"name\":\"Shelly\",\"age\":37},<br>
+		{\"name\":\"Joseph\",\"age\":3}<br>
+		]")<br> //returns [0={"name"="Mike","age"=20},1={"name"="Mike","age"=37},2={"name"="Joseph","age"=3}]
 	</p>
 </div>
 <br>
