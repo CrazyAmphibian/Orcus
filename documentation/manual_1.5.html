@@ -420,5 +420,32 @@
 </div>
 <br>
 
+<div>
+	<h3 class="function"><span class="type">variable</span>|<span class="type">nil</span> read_json ( <span class="type">string</span> data )</h3>
+	
+	<p>
+		Converts a JSON string into Orcus structures.<br>
+		Returns nil upon failure<br>
+		<br>
+		Function is not fully standards-compliant, and the following things should be noted:
+		<ul>
+			<li>trailing commas are supported, when standards forbid them</li>
+			<li>leading positive signs on numbers are allowed, when standards forbid them</li>
+			<li>decimal numbers do not require an integer portion, when standards require them</li>
+			<li>strings allow non-escaped newline chars in strings, when standards forbid them</li>
+			<li>null is converted to Orcus' nil; arrays into arrays, and objects into tables.</li>
+			<li>numbers are interpreted as ints or floats, depending on syntax. integer-only numbers are read as ints, whereas other cases are read as floats.</li>
+		</ul>
+		Non-standard behavior is not guaranteed to remain allowed, and should not be relied upon.<br>
+		Moreover, using non-standard behavior in your own JSON writer should never be done, as it will make it incompatible with other functions that strictly follow standards.
+	</p>
+	
+	<p class="codeblock">
+		io.read(f,io.size(f)\2) //reads the first half of the file.<br>
+		io.read(f,nil,io.size(f)\2) //then, the second half<br>
+	</p>
+</div>
+<br>
+
 </body>
 </html>

@@ -1983,6 +1983,7 @@ static void __attribute__((constructor)) dynamic_lib_load() {
 	orcus_register_library(orcus_lib_io_executabledirectory, "getexecutabledir", "io");
 	orcus_register_library(orcus_lib_io_userdirectory, "getuserdir", "io");
 	orcus_register_library(orcus_lib_io_filelength, "size", "io");
+	orcus_register_library(orcus_lib_io_read_json, "read_json", "io");
 
 
 #endif

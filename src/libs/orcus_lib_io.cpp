@@ -6,6 +6,7 @@
 #include <cstring>
 #include <climits>
 #include <errno.h>
+#include <math.h>
 
 #ifdef _WIN32
 #include <Windows.h>
@@ -2275,6 +2276,448 @@ void orcus_lib_io_set_cwd(orcus_state* const ORCUS_CPP_restrict M, const orcus_i
 		pathvar.data.i = success ? 1 : 0;
 		orcus_pushstack(M, &pathvar);
 	}
+
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out, 1);
+}
+
+
+//takes a cstring (null terminated) as the last parameter
+bool can_read_and_advance_string(const char* chars, const orcus_int num_chars, orcus_int* char_offset, const char* cstr) {
+	orcus_int n = 0;
+	while (cstr[n]) {
+		if ((num_chars - (*char_offset) - n) < 1)return false;
+		if (chars[(*char_offset)+n]!=cstr[n])return false;
+		n++;
+	}
+	*char_offset += n;
+	return true;
+}
+
+void skip_whitespace(const char* chars, const orcus_int num_chars, orcus_int* char_offset) {
+	char c = chars[*char_offset];
+	while (c) {
+		if (c == ' ' || c == '\t' || c == '\r' || c == '\n') {
+			if ((num_chars - (*char_offset)) < 1)return;
+			(*char_offset)++;
+			c = chars[*char_offset];
+		}
+		else {
+			break;
+		}
+	}
+}
+
+int twochar_to_int(char c1,char c2) {
+	int result = 0;
+	if (c1 >= '0' && c1 <= '9') {
+		result |= c1 - '0';
+	}
+	else if (c1 >= 'a' && c1 <= 'f') {
+		result |= c1 - 'a' + 10;
+	}
+	else if (c1 >= 'A' && c1 <= 'F') {
+		result |= c1 - 'A' + 10;
+	}
+	result <<= 4;
+	if (c2 >= '0' && c2 <= '9') {
+		result |= c2 - '0';
+		return result;
+	}
+	else if (c2 >= 'a' && c2 <= 'f') {
+		result |= c2 - 'a' + 10;
+		return result;
+	}
+	else if (c2 >= 'A' && c2 <= 'F') {
+		result |= c2 - 'A' + 10;
+		return result;
+	}
+	return -1;
+}
+
+bool parse_json_chunk(const char* chars, const orcus_int num_chars,orcus_int* char_offset,orcus_variable* var_out) {
+	skip_whitespace(chars, num_chars, char_offset);
+	if ((num_chars - (*char_offset)) < 1)return false;
+	char cur_char = chars[*char_offset];
+	if (can_read_and_advance_string(chars,num_chars,char_offset,"null")) {
+		var_out->type = ORCUS_TYPE_NIL;
+		var_out->data.i = 0;
+		return true;
+	}else if (can_read_and_advance_string(chars, num_chars, char_offset, "true")) {
+		var_out->type = ORCUS_TYPE_BOOL;
+		var_out->data.i = 1;
+		return true;
+	} else if (can_read_and_advance_string(chars, num_chars, char_offset, "false")) {
+		var_out->type = ORCUS_TYPE_BOOL;
+		var_out->data.i = 0;
+		return true;
+	} else if (cur_char == '\"') { //string
+		(*char_offset)++;
+		orcus_string* str = (orcus_string*)malloc(sizeof(orcus_string));
+		if (!str) { return false; }
+		memset(str, 0, sizeof(orcus_string));
+		while (true) {
+			if ((num_chars - (*char_offset)) < 1) { return false; }
+			cur_char = chars[*char_offset];
+			(*char_offset)++;
+			if (cur_char == '\"') {
+				break;
+			}
+			else if (cur_char=='\\') { //the annoying part
+				if ((num_chars - (*char_offset)) < 1) { return false; }
+				cur_char = chars[*char_offset];
+				(*char_offset)++;
+				switch (cur_char) {
+					case '\\':
+					case '/': //why is this an escape????
+					case '\"':
+					case '\n':
+					case '\t':
+					case '\b':
+					case '\f':
+						orcus_mstring_addchars(str, &cur_char, 1);
+						break;
+					case 'u': //oh boy, unicode
+						{
+							if ((num_chars - (*char_offset)) < 4) { orcus_mstring_delete(str); return false; }
+							int i1 = twochar_to_int(chars[*char_offset], chars[(*char_offset) + 1]);
+							int i2 = twochar_to_int(chars[(*char_offset) + 2], chars[(*char_offset) + 3]);
+							if (i1 == -1 || i2 == -1) { 
+								orcus_mstring_delete(str);
+								return false;
+							}
+							i1 = (i1 << 8) | i2;
+							(*char_offset)+=4;
+							if (i1 >= 0xD800 && i1 <= 0xDBFF) { //amazing, surogate pairs! that means we get to do this again!
+								if ((num_chars - (*char_offset)) < 6) { orcus_mstring_delete(str); return false; }
+								if (chars[(*char_offset)] != '\\' || chars[(*char_offset) + 1] != 'u') { //since we need another \uxxxx
+									orcus_mstring_delete(str);
+									return false;
+								}
+								(*char_offset) += 2;
+								int i3 = twochar_to_int(chars[*char_offset], chars[(*char_offset) + 1]);
+								int i4 = twochar_to_int(chars[(*char_offset) + 2], chars[(*char_offset) + 3]);
+								if (i3 == -1 || i4 == -1) {
+									orcus_mstring_delete(str);
+									return false;
+								}
+								i3 = (i3 << 8) | i4;
+								(*char_offset) += 4;
+								if (i3 >= 0xDC00 && i3 <= 0xDFFF) { //low surogate
+									int codepoint = 0x10000 + ((i1- 0xD800)<<10) + (i3 - 0xDC00);
+									if (codepoint <= 0x7F) {
+										cur_char = (char)codepoint;
+										orcus_mstring_addchars(str, &cur_char, 1);
+									}
+									else if (codepoint <= 0x7FF) {
+										cur_char = (char)(0xC0|(codepoint>>6));
+										orcus_mstring_addchars(str, &cur_char, 1);
+										cur_char = (char)(0x80 | (codepoint &0x3F));
+										orcus_mstring_addchars(str, &cur_char, 1);
+									}
+									else if (codepoint <= 0xFFFF) {
+										cur_char = (char)(0xE0 | (codepoint >> 12));
+										orcus_mstring_addchars(str, &cur_char, 1);
+										cur_char = (char)(0x80 | ( (codepoint>>6) & 0x3F));
+										orcus_mstring_addchars(str, &cur_char, 1);
+										cur_char = (char)(0x80 | (codepoint & 0x3F));
+										orcus_mstring_addchars(str, &cur_char, 1);
+									}
+									else if (codepoint <= 0x10FFFF) {
+										cur_char = (char)(0xF0 | (codepoint >> 18));
+										orcus_mstring_addchars(str, &cur_char, 1);
+										cur_char = (char)(0x80 | ((codepoint >> 12) & 0x3F));
+										orcus_mstring_addchars(str, &cur_char, 1);
+										cur_char = (char)(0x80 | ((codepoint >> 6) & 0x3F));
+										orcus_mstring_addchars(str, &cur_char, 1);
+										cur_char = (char)(0x80 | (codepoint & 0x3F));
+										orcus_mstring_addchars(str, &cur_char, 1);
+									}
+									else { //one must wonder if sysiphus is happy...
+										orcus_mstring_delete(str);
+										return false;
+									}
+								}
+								else {
+									orcus_mstring_delete(str);
+									return false;
+								}
+							}else if(i1 >= 0xDC00 && i1 <= 0xDFFF) {//bad code, you should feel bad
+								orcus_mstring_delete(str);
+								return false;
+							}
+							else {//regular unicode. we can just use the raw chars.
+								cur_char =(char)((unsigned char)(i1>>8));
+								orcus_mstring_addchars(str, &cur_char, 1);
+								cur_char = (char)((unsigned char)(i1&0xff));
+								orcus_mstring_addchars(str, &cur_char, 1);
+							}
+
+						}
+						break;
+					default:
+						orcus_mstring_delete(str);
+						return false;
+				}
+			}
+			else {
+				orcus_mstring_addchars(str, &cur_char, 1);
+			}		
+		}
+		var_out->data.p = str;
+		var_out->type = ORCUS_TYPE_STRING;
+		return true;
+	}
+	else if (cur_char == '[') { //array
+		(*char_offset)++;
+		orcus_array* narr = orcus_newarray();
+		if (!narr) { return false; }
+		orcus_int n = 0;
+		orcus_variable intermediate;
+
+		read_var_array:
+		skip_whitespace(chars, num_chars, char_offset);
+		if ((num_chars - (*char_offset)) < 1) {
+			orcus_destroyarray(narr);
+			return false;
+		}
+		cur_char = chars[*char_offset];
+		if (cur_char == ']') {
+			var_out->data.p = narr;
+			var_out->type = ORCUS_TYPE_ARRAY;
+			(*char_offset)++;
+			return true;
+		}
+
+		if (parse_json_chunk(chars, num_chars, char_offset, &intermediate)) {
+			orcus_setarray(narr,&intermediate,n);
+			n++;
+		}
+		else {
+			orcus_destroyarray(narr);
+			return false;
+		}
+		skip_whitespace(chars, num_chars, char_offset);
+
+		if ((num_chars - (*char_offset)) < 1) {
+			orcus_destroyarray(narr);
+			return false;
+		}
+		cur_char = chars[*char_offset];
+		if (cur_char == ',') {
+			(*char_offset)++;
+			goto read_var_array;
+		}
+		else if (cur_char == ']') {
+			var_out->data.p = narr;
+			var_out->type = ORCUS_TYPE_ARRAY;
+			(*char_offset)++;
+			return true;
+		}
+	}
+	else if (cur_char == '{') { //object
+	(*char_offset)++;
+	orcus_table* ntab = orcus_newtable();
+	if (!ntab) { return false; }
+	orcus_variable intermediate_key;
+	orcus_variable intermediate_value;
+
+	read_var:
+	skip_whitespace(chars, num_chars, char_offset);
+	if ((num_chars - (*char_offset)) < 1) {
+		orcus_destroytable(ntab);
+		return false;
+	}
+	cur_char = chars[*char_offset];
+	if (cur_char == '}') {
+		var_out->data.p = ntab;
+		var_out->type = ORCUS_TYPE_TABLE;
+		(*char_offset)++;
+		return true;
+	}
+	
+	if (!parse_json_chunk(chars, num_chars, char_offset, &intermediate_key)) {
+		orcus_destroytable(ntab);
+		return false;
+	}
+	skip_whitespace(chars, num_chars, char_offset);
+	if ( ((num_chars - (*char_offset)) < 1) || intermediate_key.type!=ORCUS_TYPE_STRING) {
+		orcus_release_var(&intermediate_key);
+		orcus_destroytable(ntab);
+		return false;
+	}
+	cur_char = chars[*char_offset];
+	if (cur_char != ':') {
+		orcus_release_var(&intermediate_key);
+		orcus_destroytable(ntab);
+		return false;
+	}
+	(*char_offset)++;
+	if (!parse_json_chunk(chars, num_chars, char_offset, &intermediate_value)) {
+		orcus_release_var(&intermediate_key);
+		orcus_destroytable(ntab);
+		return false;
+	}
+	orcus_setkey(ntab, &intermediate_key, &intermediate_value);
+	skip_whitespace(chars, num_chars, char_offset);
+	if ((num_chars - (*char_offset)) < 1) {
+		orcus_destroytable(ntab);
+		return false;
+	}
+	cur_char = chars[*char_offset];
+	if (cur_char == ',') {
+		(*char_offset)++;
+		goto read_var;
+	}
+	else if (cur_char == '}') {
+		var_out->data.p = ntab;
+		var_out->type = ORCUS_TYPE_TABLE;
+		(*char_offset)++;
+		return true;
+	}
+	}
+	else { //number
+		bool number_set=false;
+		bool negative=false;
+		bool decimal_set=false;
+		bool notation_set=false;
+		bool notation_negative=false;
+		orcus_int n_i=0;
+		orcus_int n_d=0;
+		orcus_int decimal_digits=0;
+		orcus_int n_e=0;
+
+		if (cur_char=='-') {
+			negative = true;
+			(*char_offset)++;
+		}else if (cur_char == '+') {
+			negative = false;
+			(*char_offset)++;
+		}
+
+		while (true) {
+			if ((num_chars - (*char_offset)) < 1) {
+				if (number_set)goto finalize_number;
+				return false;
+			}
+			cur_char = chars[*char_offset];
+
+			switch (cur_char) {
+				case '0':
+				case '1':
+				case '2':
+				case '3':
+				case '4':
+				case '5':
+				case '6':
+				case '7':
+				case '8':
+				case '9':
+					number_set = true;
+					if (notation_set) {
+						n_e *= 10;
+						n_e += cur_char - '0';
+					}
+					else if (decimal_set) {
+						n_d *= 10;
+						n_d += cur_char - '0';
+						decimal_digits++;
+					}
+					else {
+						n_i *= 10;
+						n_i += cur_char - '0';
+					}
+					break;
+				case '.':
+					if (!decimal_set) {
+						number_set = true;
+						decimal_set = true;
+						break;
+					}
+					else {
+						if (number_set)goto finalize_number;
+						return false;
+					}
+				case 'e':
+				case 'E':
+					if (!notation_set && number_set) {
+						notation_set = true;
+						(*char_offset)++;
+						if ((num_chars - (*char_offset)) < 1)return false;
+						cur_char = chars[*char_offset];
+						if (cur_char == '-') {
+							notation_negative = true;
+						}
+						else if (cur_char != '+') {
+							(*char_offset)--;
+						}
+						break;
+					}
+					else {
+						if (number_set)goto finalize_number;
+						return false;
+					}
+				default:
+					if (number_set)goto finalize_number;
+					return false;
+			}
+
+			(*char_offset)++;
+		}
+		finalize_number:
+		if (decimal_set || notation_set) {//float
+			var_out->type = ORCUS_TYPE_FLOAT;
+			var_out->data.f = n_i * (negative ? -1 : 1);
+			var_out->data.f += n_d * pow(10,-decimal_digits);
+			var_out->data.f *= pow(10, notation_negative ? -n_e : n_e);
+		}
+		else { //int
+			var_out->type = ORCUS_TYPE_INT;
+			var_out->data.i = n_i * (negative ? -1 : 1);
+		}
+		return true;
+		
+		
+	}
+	return false;
+}
+
+
+void orcus_lib_io_read_json(orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_in, const orcus_int args_out) {
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(M, args_in, 1)) {
+		return;
+	}
+
+	orcus_variable str_var;
+	orcus_popstack(M, &str_var);
+
+	if (str_var.type != ORCUS_TYPE_STRING) {
+		orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &str_var, ORCUS_TYPE_STRING, 1);
+		orcus_release_var(&str_var);
+		return;
+	}
+
+	if (!args_out) {
+		orcus_release_var(&str_var);
+		return;
+	}
+
+	orcus_string* str = (orcus_string*)str_var.data.p;
+
+	orcus_variable out;
+	orcus_int offset = 0;
+	if (!parse_json_chunk(str->ptr, str->size, &offset, &out)) {
+		out.type = ORCUS_TYPE_NIL;
+		out.data.i = 0;
+	}
+	
+	skip_whitespace(str->ptr, str->size, &offset);
+	if (offset != str->size) { //some sort of error occured where we did not read the full json but still got some amount of data
+		orcus_release_var(&out);
+		out.type = ORCUS_TYPE_NIL;
+		out.data.i = 0;
+	}
+
+	orcus_pushstack(M, &out);
 
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out, 1);
 }
