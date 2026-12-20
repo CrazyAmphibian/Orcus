@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Orcus user manual</title>
+	<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<table id="docuheader">
+<tr>
+	<td><a href="manual_2.0.html">2 Behind the Scenes</a> </td>
+	<td><a href="manual_a.0.html">Appendix</a> </td>
+	<td></td>
+</tr>
+<tr>
+	<td><a href="manual_a.0.html">A0 contents</a></td>
+	<td><a href="manual_a.1.html">A1 complete changelog</a></td>
+	<td><a href="manual_a.2.html"></a></td>
+</tr>
+</table>
+
+
+<div>
+	this page contains all changes made to Orcus over time, as well as when it happened. for the sake of brevity, change descriptions will be simplified.<br>
+	user-facing breaking changes are in <b>bold</b>
+</div>
+
+
+<div>	
+	<h3>8.0 - <span style="font-family:monospce;">Dec 4th, 2026</span></h3>
+	<ul>
+		<li>added custom variable type support</li>
+		<li><span style="font-family:monospce;">thread.new</span> can now take C functions</li>
+		<b><li><span style="font-family:monospce;">io.serialize</span> algorithm changed, and also records the nil key in tables.</li></b>
+		<li>changed table allocation method</li>
+		<li>fixed memory leaks in <span style="font-family:monospce;">string.find</span>, <span style="font-family:monospce;">string.replace</span>, <span style="font-family:monospce;">string.preplace</span>, and <span style="font-family:monospce;">iterate</span></li>
+		<li><span style="font-family:monospce;">io.preplace</span> correctly returns its second arg</li>
+		<li>fixed <span style="font-family:monospce;">table.hashey</span>, and <span style="font-family:monospce;">table.hasvalue</span> corrupting the stack</li>
+		<li>fixed a potential use-after-free bug with thread</li>
+		<li>fixed table indexing potentially leaking memory</li>
+	</ul>
+</div>
+
+<div>	
+	<h3>7.0 - <span style="font-family:monospce;">Nov 9th, 2026</span></h3>
+	<ul>
+		<li>added ternary statement support to the compiler</li>
+		<li>added <span style="font-family:monospce;">io.setworkingdir</span>, <span style="font-family:monospce;">math.median</span>, <span style="font-family:monospce;">math.amedian</span>, <span style="font-family:monospce;">math.stddev</span>, and <span style="font-family:monospce;">math.astddev</span> </li>
+		<li>improved performance of table and array initialization</li>
+		<li>fixed the compiler mishandling nested loop keywords</li>
+		<li>improved performance of jump opcodes, as well as <span style="font-family:monospce;">string.replace</span>, and <span style="font-family:monospce;">string.format</span> </li>
+		<b><li>string pattern matching now finds matches at the end of a string</li></b>
+		<li>fixed <span style="font-family:monospce;">table.flush</span>, <span style="font-family:monospce;">math.amin</span>, <span style="font-family:monospce;">math.amax</span>, and <span style="font-family:monospce;">math.amean</span> reading invalid memory</li>
+		<li>fixed duplicate error logging from C functions</li>
+		<li>fixed <span style="font-family:monospce;">string.separate</span> leaking memory</li>
+		<li>fixed infinite loops in <span style="font-family:monospce;">string.count</span>, and <span style="font-family:monospce;">string.separate</span> </li>
+		<li>fixed <span style="font-family:monospce;">array.swap</span> freeing variables it shouldn't </li>
+		
+	</ul>
+</div>
+
+<div>	
+	<h3>6.1 - <span style="font-family:monospce;">Oct 30th, 2026</span></h3>
+	<ul>
+		
+		<li>slightly improved performance of <span style="font-family:monospce;">string.format</span> </li>
+		<li>fixed length operator sometimes leaking memory</li>
+		<li>fixed memory leaks in <span style="font-family:monospce;">io.deserialize</span>, as well as multiple string functions that relied upon <span style="font-family:monospce;">orcus_copystring</span> </li>
+		<li>fixed a use-after free crash with function return args </li>
+		<li>table/array assignment sometimes corrupting the stack</li>
+		<li>fixed self-modify operators not generating correct code for string indexed tables</li>
+		
+	</ul>
+</div>
+
+<div>	
+	<h3>6.0 - <span style="font-family:monospce;">Oct 25th, 2026</span></h3>
+	<ul>
+		<b><li>Language renamed to Orcus</li></b>
+		<li>added <span style="font-family:monospce;">sleep</span>, <span style="font-family:monospce;">table.flush</span>, <span style="font-family:monospce;">table.getkeys</span>, <span style="font-family:monospce;">table.getvalues</span>, <span style="font-family:monospce;">sleep</span>, <span style="font-family:monospce;">table.haskey</span>, and <span style="font-family:monospce;">table.keyswithvalue</span> </li>
+		<li>improved performance when using environmental variables, as well as several opcodes</li>
+		<li><span style="font-family:monospce;">rcall</span> now inherits function debug information</li>
+		<li>fixed integer division by 0 crashing the executable</li>
+		<li>fixed <span style="font-family:monospce;">print</span> corrupting the stack when args out are requested</li>
+		<li>fixed <span style="font-family:monospce;">table.copy</span> executing after an error is thrown</li>
+		
+	</ul>
+</div>
+
+<div>	
+	<h3>5.0 - <span style="font-family:monospce;">Oct 16th, 2026</span></h3>
+	<ul>
+		<li>added <span style="font-family:monospce;">string.repeat</span>, and <span style="font-family:monospce;">string.setchars</span> </li>
+		<li>improved performance when using environmental variables, as well as several opcodes</li>
+		<li>fixed break keyword writing out of bounds in the compiler when nested</li>
+		<li>fixed a memory leak when using implicit scope variables</li>
+		<li>fixed <span style="font-family:monospce;">tostring</span>, <span style="font-family:monospce;">os.call</span>, <span style="font-family:monospce;">os.execute</span>, and <span style="font-family:monospce;">array.concat</span> leaking memory</li>
+		<li>fixed a memory leak when adding libraries to a table</li>
+		
+	</ul>
+</div>
+
+<div>	
+	<h3>4.1 - <span style="font-family:monospce;">Oct 14th, 2026</span></h3>
+	<ul>
+		<li>optimized write speed of <span style="font-family:monospce;">print</span>, and <span style="font-family:monospce;">io.post</span> </li>
+		<li><span style="font-family:monospce;">io.input</span> now captures multiple-byte key entries, in accordance with platform-specific behavior, which also fixes previous inconsistent behavior</li>
+		<li> <span style="font-family:monospce;">addlibs</span> now returns the modified table, and will create a table with no arg given</li>
+		<li> fixed use-after free crash in <span style="font-family:monospce;">array.remove</span> </li>
+		<li> fixed string debug data using invalid memory </li>
+		<li> fixed CPYT opcode using stale memory </li>
+	</ul>
+</div>
+
+<div>	
+	<h3>4.0 - <span style="font-family:monospce;">Oct 12th, 2026</span></h3>
+	<ul>
+		<li>added <span style="font-family:monospce;">io.getuserdir</span>, <span style="font-family:monospce;">string.match</span>, and <span style="font-family:monospce;">string.pmatch</span> </li>
+		<li> added self-modification version of binary logical operators </li>
+		<li> fixed iterate continuing execution after an error is thrown </li>
+		<li> runtime no longer exits if a file doesn't exist, but enter interactive mode</li>
+		<li> optimized table indexing and some opcodes</li>
+		<li> defined bitshift behavior when shifting more bits than the number's width</li>
+		<li> fixed memory leaks in the compiler, string pattern matching, <span style="font-family:monospce;">dump</span>, and <span style="font-family:monospce;">tonumber</span></li>
+	</ul>
+</div>
+
+<div>	
+	<h3>3.1 - <span style="font-family:monospce;">Oct 2th, 2026</span></h3>
+	<ul>
+		<li> fixed threads being improperly refcounted</li>
+		<li> fixed states leaking memory on creation, some leaks in the compiler, and runtime interactive mode</li>
+	</ul>
+</div>
+
+<div>	
+	<h3>3.0 - <span style="font-family:monospce;">Sep 25th, 2026</span></h3>
+	<ul>
+		<li> added <span style="font-family:monospce;">io.getworkingdir</span>, <span style="font-family:monospce;">io.getexecutabledir</span>, and <span style="font-family:monospce;">io.write</span></li>
+		<li> <span style="font-family:monospce;">io.read</span>, and <span style="font-family:monospce;">io.write</span> can now take 3 args </li>
+		<li> wrong type errors now display the incorrect type's value </li>
+		<li> runtime accepts --interactive arg </li>
+		<b><li> changed randomness algorithm, and removed platform-dependant behavior </li></b>
+		<b><li> binary and hex numbers are now read as unsigned by the compiler </li></b>
+		<li> compiler supports floats with no leading numbers </li>
+		<li> compiler precomputes negative numbers </li>
+		<li> <span style="font-family:monospce;">math.randomseed</span> now always returns its output arg </li>
+		<b><li> <span style="font-family:monospce;">os.get_date</span>, and<span style="font-family:monospce;">os.get_time</span> use 24 hour clocks as 0-23, instead of 1-24 </li></b>
+		<b><li> <span style="font-family:monospce;">io.remove</span>, and <span style="font-family:monospce;">io.removedir</span> now return true if the path doesn't exist</li></b>
+		<li>changed array sorting function constants to be exposed as integers instead of C functions</li>
+		<li>fixed <span style="font-family:monospce;">math.random</span> corrupting the stack</li>
+		<li> <span style="font-family:monospce;">math.atan2</span> no longer throws an error if the second arg is an int</li>
+		<b><li> fixed <span style="font-family:monospce;">io.remove</span>, <span style="font-family:monospce;">io.createdir</span>, and <span style="font-family:monospce;">io.removedir</span> returning inverted logic </li></b>
+		<li> fixed 32 bit arrays reading invalid memory </li>
+		<li> fixed modulo integer division by 0 </li>
+		<li> fixed tracebacks not working correctly </li>
+	</ul>
+</div>
+
+
+<div>	
+	<h3>2.1 - <span style="font-family:monospce;">Aug 14th, 2026</span></h3>
+	<ul>
+		<li> optimized <span style="font-family:monospce;">io.serialize</span></li>
+		<li> array.sort <span style="font-family:monospce;">supports more sorting return types</span></li>
+		<li>made patern matching faster</li>
+		<li> fixed crashes with <span style="font-family:monospce;">array.sort</span>, <span style="font-family:monospce;">io.serialize</span>, and <span style="font-family:monospce;">io.deserialize</span></li>
+		<li> fixed memory leaks in <span style="font-family:monospce;">string.upper</span>, <span style="font-family:monospce;">string.lower</span>, <span style="font-family:monospce;">string.escape</span>, <span style="font-family:monospce;">string.pextract</span>, and <span style="font-family:monospce;">string.preplace</span></li>
+		
+	</ul>
+</div>
+
+<div>	
+	<h3>2.0 - <span style="font-family:monospce;">Aug 5th, 2026</span></h3>
+	<ul>
+		<li> added <span style="font-family:monospce;">io.serialize</span>, <span style="font-family:monospce;">io.deserialize</span>, and <span style="font-family:monospce;">debug.traceback</span></li>
+		<li> added binary number support to the compiler</li>
+		<li> optimized concatenation</li>
+		<li> optimized <span style="font-family:monospce;">io.lines</span></li>
+		<li> fixed a stack corruption when a function recieves more args than it accepts</li>
+		<li> fixed multiple string functions outputting incorrectly-referenced variables</li>
+		<li> fixed <span style="font-family:monospce;">array.insert</span> freeing data it shouldn't</li>
+		<li> fixed table deletion, and concatenation leaking memory</li>
+		<li> fixed <span style="font-family:monospce;">string.toarray</span>, and <span style="font-family:monospce;">string.fromarray</span> using signed numbers on certain platforms.</li>
+		
+	</ul>
+</div>
+
+<div>	
+	<h3>1.1 - <span style="font-family:monospce;">Aug 3th, 2026</span></h3>
+	<ul>
+		<li> fixed arrays, and <span style="font-family:monospce;">io.read</span> leaking memory</li>
+		<li> fixed <span style="font-family:monospce;">io.lines</span> not working on previously-used files</li>
+		<li> fixed <span style="font-family:monospce;">iterate</span>corrupting the stack</li>
+		
+	</ul>
+</div>
+
+<div>	
+	<h3>1.0 - <span style="font-family:monospce;">Aug 3th, 2026</span></h3>
+	<ul>
+		<li> added compiler support for consecutive function calls, as well as multiple assignment</li>
+		<li> added <span style="font-family:monospce;">thread.break</span>, <span style="font-family:monospce;">thread.checkerror</span>, <span style="font-family:monospce;">deepcopy</span>, <span style="font-family:monospce;">math.amax</span>, <span style="font-family:monospce;">math.amin</span>, <span style="font-family:monospce;">math.mean</span>, <span style="font-family:monospce;">math.amean</span>, and <span style="font-family:monospce;">error</span> </li>
+		<li> improved runtime error logging</li>
+		<li> <span style="font-family:monospce;">array.remove</span> now returns the removed item</li>
+		<li>added <span style="font-family:monospce;">%c</span> format to <span style="font-family:monospce;">string.format</span></li>
+		<li>changed default precision on some implicit float conversions to string</li>
+		<li><span style="font-family:monospce;">array.insert</span> now returns the position</li>
+		<li><span style="font-family:monospce;">rcall</span> now returns success</li>
+		<li>improved error logging</li>
+		<li>fixed the compiler not being able to handle multiple return args, and not working with void returns sometimes</li>
+		<li>fixed pointer to string conversions being incorrect</li>
+		<li>threads no longer return invalid data if an error is thrown</li>
+		<li>fixed memory leaks in the compiler, as well as with states</li>
+		<li>fixed <span style="font-family:monospce;">rcall</span> using invalid debug info</li>
+		<li>fixed <span style="font-family:monospce;">dump</span> causing a stack overflow</li>
+		<li>fixed strings corrupting debug info</li>
+		<li>fixed functions leaking memory</li>
+		<li>fixed multiple functions corrupting the stack with 0 return args</li>
+	</ul>
+</div>
+
+<div>	
+	<h3>Alpha 6 - <span style="font-family:monospce;">Jul 26th, 2026</span></h3>
+	<ul>
+		<li> added <span style="font-family:monospce;">debug.dumprawbytecode</span>, <span style="font-family:monospce;">os.get_date</span>, <span style="font-family:monospce;">os.get_time</span>, <span style="font-family:monospce;">debug.showrefs</span>, <span style="font-family:monospce;">debug.dumpdebuginfo</span>, <span style="font-family:monospce;">string.copy</span>, and <span style="font-family:monospce;">os.exit</span> </li>
+		<li>compiler now supports consecutive function calls for variable statements</li>
+		<li>runtime now recognized command line args of --version, --help, and -i</li>
+		<li>added %x to string pattern matching</li>
+		<li>added %u and %o formats to <span style="font-family:monospce;">string.format</span> </li>
+		<li>optimized many functions</li>
+		<b><li>strings are now referenced objects, instead of replicated data.</li></b>
+		<b><li>the length operator returns length as highest index +1</li></b>
+		<li>fixed many memory leaks</li>
+		<li>fixed some io functions not working on UNIX systems</li>
+	</ul>
+</div>
+
+<div>	
+	<h3>Alpha 5 - <span style="font-family:monospce;">Mar 13th, 2026</span></h3>
+	<ul>
+		<li>added %/ %\ %# %@ %| and %= to pattern matching</li>
+		<li>added <span style="font-family:monospce;">MERCURY_VERSION</span> and <span style="font-family:monospce;">MERCURY_VERSION_PATCH</span> constants</li>
+		<li> <span style="font-family:monospce;">iterate</span> now terminates with boolean true</li>
+		<li> added debug library</li>
+		<b><li> removed function name syntax</li></b>
+		<b><li> changed explicit key syntax</li></b>
+		<li> compiling code is now thread-safe</li>
+		<li> fixed refcounting issues</li>
+	</ul>
+</div>
+
+<div>	
+	<h3>Alpha 4 - <span style="font-family:monospce;">Sep 29th, 2025</span></h3>
+	<ul>
+		<li>added increment and decrement operator</li>
+		<li>added unary minus</li>
+		<li>added <span style="font-family:monospce;">string.pfind</span>, <span style="font-family:monospce;">string.pextract</span>, <span style="font-family:monospce;">string.count</span>, <span style="font-family:monospce;">string.pcount</span>, <span style="font-family:monospce;">string.escape</span>, <span style="font-family:monospce;">string.escape_url</span>, <span style="font-family:monospce;">string.escape_c</span>, <span style="font-family:monospce;">string.escape_html</span>, <span style="font-family:monospce;">math.isnan</span>, <span style="font-family:monospce;">array.concat</span>, <span style="font-family:monospce;">table.copy</span>, </li>
+		<li>improved performance of loading strings</li>
+		<li>iterate now passes a third arg</li>
+		<li>added new mode to math.randomseed</li>
+		<b><li>removed nan keyword</li></b>
+		<li>fixed memory leaks</li>
+		<li>fixed strings corrupting</li>
+	</ul>
+</div>
+
+<div>	
+	<h3>Alpha 3 - <span style="font-family:monospce;">Jun 23th, 2025</span></h3>
+	<ul>
+		<li>added <span style="font-family:monospce;">loadlibrary</span>, <span style="font-family:monospce;">io.input</span>, <span style="font-family:monospce;">string.format</span>, <span style="font-family:monospce;">os.call</span>, <span style="font-family:monospce;">toint</span>, and <span style="font-family:monospce;">tofloat</span></li>
+		<li>compiler supports string decimal escaping</li>
+		<li>compiler supports self-modification operators</li>
+		<li>compiler supports anonymous functions</li>
+		<li>improved error logging</li>
+		<li>fixed memory leaks</li>
+		<li>fixed <span style="font-family:monospce;">iterate</span> not working correctly on tables</li>
+	</ul>
+</div>
+
+<div>	
+	<h3>Alpha 2 - <span style="font-family:monospce;">May 10th, 2025</span></h3>
+	<ul>
+		<li>fixed rcall not working correctly</li>
+		<li>fixed compiler issues with slashes</li>
+	</ul>
+</div>
+
+<div>	
+	<h3>Alpha 1 - <span style="font-family:monospce;">May 5th, 2025</span></h3>
+	<ul>
+		<li>first release of the language</li>
+	</ul>
+</div>
+
+</body>
+</html>
