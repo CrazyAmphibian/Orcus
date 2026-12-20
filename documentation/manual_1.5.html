@@ -433,11 +433,21 @@
 			<li>leading positive signs on numbers are allowed, when standards forbid them</li>
 			<li>decimal numbers do not require an integer portion, when standards require them</li>
 			<li>strings allow non-escaped newline chars in strings, when standards forbid them</li>
-			<li>null is converted to Orcus' nil; arrays into arrays, and objects into tables.</li>
-			<li>numbers are interpreted as ints or floats, depending on syntax. integer-only numbers are read as ints, whereas other cases are read as floats.</li>
+			<li>null is converted to Orcus' nil; arrays into arrays, and objects into tables</li>
+			<li>numbers are interpreted as ints or floats, depending on syntax. integer-only numbers are read as ints, whereas other cases are read as floats</li>
 		</ul>
 		Non-standard behavior is not guaranteed to remain allowed, and should not be relied upon.<br>
-		Moreover, using non-standard behavior in your own JSON writer should never be done, as it will make it incompatible with other functions that strictly follow standards.
+		Moreover, using non-standard behavior in your own JSON writer should never be done, as it will make it incompatible with other functions that strictly follow standards.<br>
+		<br>
+		A function to convert Orcus data back to JSON is not provided because many of Orcus' data features are not supported by JSON. Of note:
+		<ul>
+			<li>tables support keys of any type, while JSON objects only support strings</li>
+			<li>arrays can contain negative indexes, while JSON arrays are only positive</li>
+			<li>arrays do not need to be continuous, while JSON arrays do not support gaps</li>
+			<li>NaN and infinity are valid numbers in Orcus, while JSON does not allow them</li>
+			<li>integers and floats are distinct types in Orcus, while JSON uses a singular number type</li>
+		</ul>
+		Because of this, it is suggested to use <font style="font-family:monospace;">io.serialize</font> and <font style="font-family:monospace;">io.deserialize</font> when storing Orcus objects as continuous data. Should JSON be required, you will have to make your own writing function and decide how to handle these incompatibilities.
 	</p>
 	
 	<p class="codeblock">
