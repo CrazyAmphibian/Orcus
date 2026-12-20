@@ -1,21 +1,21 @@
 # Orcus
 **current version: 8.0**
 
-Orcus is an interpreted stack-based programming language focused on being simple, reasonably fast, and putting responsibility in the hands of programmers.
+Orcus is an interpreted stack-based dynamically-typed programming language focused on being simple, reasonably fast, and putting responsibility in the hands of programmers.
 
 Some features include:
 * integers and floats as distinct types
 * true OS-level multithreading
 * runtime code compiling
 * logical XOR
-* strong dynamic typing
+* strong typing
 * fine variable scope control
 * lambdas / anonymous functions
 * automatic garbage collection
 * multiple function return values
 * mostly unrestricted goto
 
-```mrc
+```orc
 print("hello, world!")
 ```
 
