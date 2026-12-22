@@ -22,6 +22,7 @@
 #include "libs/orcus_lib_thread.hpp"
 #include "libs/orcus_lib_table.hpp"
 #include "libs/orcus_lib_debug.hpp"
+#include "libs/orcus_lib_net.hpp"
 
 unsigned short ORCUS_NUMBER_OF_TYPES = ORCUS_LAST_STOCK_TYPE+1; //VERY IMPORTANT that this is kept at the proper number.
 orcus_custom_typedef* ORCUS_CUSTOM_TYPES = nullptr;
@@ -2017,6 +2018,9 @@ static void __attribute__((constructor)) dynamic_lib_load() {
 	orcus_register_library(orcus_lib_debug_refcount_dbg, "showrefs", "debug");
 	orcus_register_library(orcus_lib_debug_dump_debug_info_dbg, "dumpdebuginfo", "debug");
 	orcus_register_library(orcus_lib_debug_get_traceback, "traceback", "debug");
+#endif
+#ifdef ORCUS_LIB_NETWORK
+	
 #endif
 
 #ifdef _WIN32
