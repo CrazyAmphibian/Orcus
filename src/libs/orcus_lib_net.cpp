@@ -363,8 +363,147 @@ void orcus_lib_network_addr_tostring(orcus_state* O, const orcus_int args_in, co
 }
 
 
-
+//takes: port (optional) returns: socket object, opened port 
 void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 0,1)) { return; }
+
+	unsigned short port = 0;
+	if (args_in) {
+		orcus_variable v;
+		orcus_popstack(O, &v);
+		if (v.type != ORCUS_TYPE_INT && v.type) {
+			orcus_release_var(&v);
+			orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &v, ORCUS_TYPE_INT, 1);
+			return;
+		}
+		port = (unsigned short)(v.data.i&0xFFFF);
+	}
+
+	orcus_socketwrapper* swrap =(orcus_socketwrapper*)malloc(sizeof(orcus_socketwrapper));
+	if (!swrap) {
+		orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
+		return;
+	}
+	memset(swrap, 0, sizeof(swrap));
+	swrap->sockettype = orcus_net_socket_udp;
+
+#ifdef _WIN32
+	char zero = 0;
+	SOCKET s=socket(AF_INET6,SOCK_DGRAM,0);
+	setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
+	sockaddr_in6 addr= {0};
+	addr.sin6_family = AF_INET6;
+	addr.sin6_port = htons(port);
+	addr.sin6_addr = in6addr_any;
+	if (bind(s, (sockaddr*)&addr, sizeof(addr)) == 0) {
+		int len = sizeof(addr);
+		getsockname(s, (sockaddr*)&addr, &len);
+		port = ntohs(addr.sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
+		
+		listen(s, udp_backlog_num);
+		swrap->open = true;
+		swrap->sockethandle = s;
+		orcus_variable out;
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
+			out.type = ORCUS_TYPE_SOCKET;
+			out.data.p = swrap;
+			orcus_pushstack(O, &out);
+		}
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 2)) {
+			out.type = ORCUS_TYPE_INT;
+			out.data.i = port;
+			orcus_pushstack(O, &out);
+		}
+		
+	}
+	else {
+		free(swrap);
+		orcus_variable out;
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
+			out.type = ORCUS_TYPE_NIL;
+			out.data.i = 0;
+			orcus_pushstack(O, &out);
+		}
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 2)) {
+			out.type = ORCUS_TYPE_INT;
+			out.data.i = 0;
+			orcus_pushstack(O, &out);
+		}
+	}
+	
+#else
+	char zero = 0;
+	SOCKET s = socket(AF_INET6, SOCK_DGRAM, 0);
+	setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
+	sockaddr_in6 addr = { 0 };
+	addr.sin6_family = AF_INET6;
+	addr.sin6_port = htons(port);
+	addr.sin6_addr = in6addr_any;
+	if (bind(s, (sockaddr*)&addr, sizeof(addr)) == 0) {
+		int len = sizeof(addr);
+		getsockname(s, (sockaddr*)&addr, &len);
+		port = ntohs(addr.sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
+
+		listen(s, udp_backlog_num);
+		swrap->open = true;
+		swrap->sockethandle = s;
+		orcus_variable out;
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
+			out.type = ORCUS_TYPE_SOCKET;
+			out.data.p = swrap;
+			orcus_pushstack(O, &out);
+		}
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 2)) {
+			out.type = ORCUS_TYPE_INT;
+			out.data.i = port;
+			orcus_pushstack(O, &out);
+		}
+
+	}
+	else {
+		free(swrap);
+		orcus_variable out;
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
+			out.type = ORCUS_TYPE_NIL;
+			out.data.i = 0;
+			orcus_pushstack(O, &out);
+		}
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 2)) {
+			out.type = ORCUS_TYPE_INT;
+			out.data.i = 0;
+			orcus_pushstack(O, &out);
+		}
+	}
+
+#endif
 
 
+
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 2);
+}
+
+
+//takes: socket
+void orcus_lib_network_create_close_socket(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 1)) { return; }
+
+	orcus_variable v;
+	orcus_popstack(O, &v);
+	if (v.type != ORCUS_TYPE_SOCKET && v.type) {
+		orcus_release_var(&v);
+		orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &v, ORCUS_TYPE_SOCKET, 1);
+		return;
+	}
+	
+	orcus_socketwrapper* s = (orcus_socketwrapper*)v.data.p;
+	if (s->open) {
+#ifdef _WIN32
+		closesocket(s->sockethandle);
+#else
+		close(s->sockethandle);
+#endif
+		s->open = false;
+	}
+
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 0);
 }

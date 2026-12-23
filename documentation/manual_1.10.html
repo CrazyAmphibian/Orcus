@@ -77,5 +77,56 @@
 </div>
 <br>
 
+
+<div>
+	<h3 class="function"> <span class="type">void</span> close ( <span class="type">socket</span> socket )</h3>
+	<p>
+		closes a socket object.<br>
+		has no effect on an already closed socket.<br>
+		not required to call before deletion, but is recommended as it gives more time for clients to gracefully exit.<br>
+	</p>
+	
+	<p class="codeblock">
+		socket=netsock.create_udp(1234)<br>
+		/*<br>
+		code here<br>
+		*/<br>
+		netsock.close(socket)<br>
+	</p>
+</div>
+<br>
+
+<div>
+	<h3 class="function"> <span class="type">socket</span>|<span class="type">nil</span>, <span class="type">int</span> create_udp ( <span class="optional">[<span class="type">int</span> port=0]</span> )</h3>
+	<p>
+		attempts to create a new UDP socket with the given port.<br>
+		only the lowest 16 bits of the port parameter are read.<br>
+		if port is 0, the system will chose one that's available.<br>
+		fails if the system has hit the maximum number of sockets, or if the port is already in use by another UDP socket.<br>
+		returns nil and 0 on failure.<br>
+		no socket is created if no output args are requested.<br>
+		<br>
+		configured as an IPv6 connection that can also accept IPv4 requests.<br>
+		can buffer up to 32 inbound messages at a time.<br>
+		<br>
+		UDP offers message-based communication between sockets.<br>
+		UDP can send to and receive from any other UDP socket at any time without significant overhead.<br>
+		However, due to the lack of structure, messages are not guaranteed to come in any particular order, and may be dropped.<br>
+	</p>
+	
+	<p class="codeblock">
+		socket,port=netsock.create_udp()<br>
+		<br>
+		if socket then<br>
+			&emsp;&emsp;print("socket opened on port "..port)<br>
+		else<br>
+			&emsp;&emsp;print("socket failed to open")<br>
+		end<br>
+	</p>
+</div>
+<br>
+
+
+
 </body>
 </html>

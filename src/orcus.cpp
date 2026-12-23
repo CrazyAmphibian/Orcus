@@ -2036,6 +2036,8 @@ static void __attribute__((constructor)) dynamic_lib_load() {
 #ifdef ORCUS_LIB_NETWORK
 	orcus_register_library(orcus_lib_network_resolve_address, "addresslookup", "netsock");
 	orcus_register_library(orcus_lib_network_addr_tostring, "addresstostring", "netsock");
+	orcus_register_library(orcus_lib_network_create_udp, "create_udp", "netsock");
+	orcus_register_library(orcus_lib_network_create_close_socket, "close", "netsock");
 
 	orcus_register_library((void*)&orcus_net_socket_none, "SOCKET_NONE", "netsock", ORCUS_TYPE_INT);
 	orcus_register_library((void*)&orcus_net_socket_tcp, "SOCKET_TCP", "netsock", ORCUS_TYPE_INT);
