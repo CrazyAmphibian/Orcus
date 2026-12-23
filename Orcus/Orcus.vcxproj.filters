@@ -54,6 +54,9 @@
     <ClCompile Include="..\src\libs\orcus_lib_debug.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\libs\orcus_lib_net.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\src\orcus.hpp">
@@ -93,6 +96,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\src\libs\orcus_lib_debug.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\libs\orcus_lib_net.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

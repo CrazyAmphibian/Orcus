@@ -1,3 +1,10 @@
+#ifdef _WIN32
+#include <WinSock2.h>
+#include <Windows.h>
+#else
+#include <dlfcn.h>
+#endif
+
 #include "orcus.hpp"
 #include "orcus_compiler.hpp"
 #include "orcus_bytecode.hpp"
@@ -6,17 +13,19 @@
 #include <malloc.h>
 #include <string.h>
 
-#ifdef _WIN32
-#include <Windows.h>
-#else
-#include <dlfcn.h>
-#endif
 
 inline bool arg_is_string(const char* arg, const char* check) {
 	return !strncmp(arg, check, strlen(check));
 }
 
 int main(int argc, char** argv) {
+	WSADATA wsa;
+	int netres=WSAStartup(MAKEWORD(2, 2), &wsa);
+	if (netres != 0) {
+		printf("unable to start winsock.\n");
+		return 0;
+	}
+
 	bool interactivemode = false;
 	orcus_array* arg_arr=orcus_newarray();
 	
@@ -231,5 +240,6 @@ int main(int argc, char** argv) {
 		goto start;
 	}
 
+	WSACleanup();
 	return 0;
 }

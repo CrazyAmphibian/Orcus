@@ -107,7 +107,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ImportLibrary>
       </ImportLibrary>
-      <AdditionalDependencies>..\out\windows_$(Platform)_$(Configuration)\Orcus.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\out\windows_$(Platform)_$(Configuration)\Orcus.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ProgramDatabaseFile>$(OutDir)Orcus_runtime.pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
@@ -127,7 +127,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ImportLibrary>
       </ImportLibrary>
-      <AdditionalDependencies>..\out\windows_$(Platform)_$(Configuration)\Orcus.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\out\windows_$(Platform)_$(Configuration)\Orcus.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ProgramDatabaseFile>$(OutDir)Orcus_runtime.pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
@@ -144,7 +144,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ImportLibrary>
       </ImportLibrary>
-      <AdditionalDependencies>..\out\windows_$(Platform)_$(Configuration)\Orcus.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\out\windows_$(Platform)_$(Configuration)\Orcus.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ProgramDatabaseFile>$(OutDir)Orcus_runtime.pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
@@ -164,7 +164,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ImportLibrary>
       </ImportLibrary>
-      <AdditionalDependencies>..\out\windows_$(Platform)_$(Configuration)\Orcus.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\out\windows_$(Platform)_$(Configuration)\Orcus.lib;Ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ProgramDatabaseFile>$(OutDir)Orcus_runtime.pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>

@@ -7,6 +7,7 @@
 #include <string.h>
 
 #if defined(_WIN32) || defined(_WIN64)
+#include <winsock2.h>
 #include <Windows.h>
 #else
 #include <pthread.h>
@@ -777,6 +778,19 @@ void orcus_release_var(orcus_variable* const ORCUS_CPP_restrict var) {
 				free(t);
 			}
 
+		}
+		return;
+	case ORCUS_TYPE_SOCKET:
+		{
+			orcus_socketwrapper* s = (orcus_socketwrapper*)var->data.p;
+			if (!s->references) {
+#ifdef _WIN32
+				if(s->open)closesocket(s->sockethandle);
+#else
+				if (s->open)close(s->sockethandle);
+#endif
+				free(s);
+			}
 		}
 		return;
 	default:
@@ -2020,7 +2034,15 @@ static void __attribute__((constructor)) dynamic_lib_load() {
 	orcus_register_library(orcus_lib_debug_get_traceback, "traceback", "debug");
 #endif
 #ifdef ORCUS_LIB_NETWORK
-	
+	orcus_register_library(orcus_lib_network_resolve_address, "addresslookup", "netsock");
+	orcus_register_library(orcus_lib_network_addr_tostring, "addresstostring", "netsock");
+
+	orcus_register_library((void*)&orcus_net_socket_none, "SOCKET_NONE", "netsock", ORCUS_TYPE_INT);
+	orcus_register_library((void*)&orcus_net_socket_tcp, "SOCKET_TCP", "netsock", ORCUS_TYPE_INT);
+	orcus_register_library((void*)&orcus_net_socket_udp, "SOCKET_UDP", "netsock", ORCUS_TYPE_INT);
+	orcus_register_library((void*)&orcus_net_protocol_none, "PROTOCOL_NONE", "netsock", ORCUS_TYPE_INT);
+	orcus_register_library((void*)&orcus_net_protocol_ipv4, "PROTOCOL_IPV4", "netsock", ORCUS_TYPE_INT);
+	orcus_register_library((void*)&orcus_net_protocol_ipv6, "PROTOCOL_IPV6", "netsock", ORCUS_TYPE_INT);
 #endif
 
 #ifdef _WIN32

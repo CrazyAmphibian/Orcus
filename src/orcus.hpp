@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #ifdef _WIN32
+#include <winsock2.h>
 #include <Windows.h>
 #else
 #include <pthread.h>
@@ -98,9 +99,10 @@ enum ORCUS_TYPE_ENUMS :orcus_type {
 	ORCUS_TYPE_FUNCTION = 8,
 	ORCUS_TYPE_FILE = 9,
 	ORCUS_TYPE_THREAD = 10,
+	ORCUS_TYPE_SOCKET=11,
 };
 
-const orcus_type ORCUS_LAST_STOCK_TYPE = ORCUS_TYPE_THREAD;
+const orcus_type ORCUS_LAST_STOCK_TYPE = ORCUS_TYPE_SOCKET;
 
 
 typedef orcus_string* (*orcus_customtype_tostring) (const orcus_variable* in);
@@ -295,6 +297,16 @@ struct orcus_threadholder {
 	orcus_cfunc cfunction = nullptr;
 };
 
+struct orcus_socketwrapper {
+	orcus_uint references = 0;
+	bool open = 0;
+	int sockettype = 0;
+#ifdef _WIN32
+	SOCKET sockethandle = NULL;
+#else
+	int sockethandle = NULL;
+#endif
+};
 
 
 
@@ -411,6 +423,7 @@ inline bool orcus_type_is_complex(const orcus_type type) {
 		case ORCUS_TYPE_FUNCTION:
 		case ORCUS_TYPE_THREAD:
 		case ORCUS_TYPE_FILE:
+		case ORCUS_TYPE_SOCKET:
 		default:
 			return true;
 	}
@@ -440,6 +453,9 @@ inline void orcus_increment_variable_refrence_count(const orcus_variable* const 
 		return;
 	case ORCUS_TYPE_THREAD:
 		((orcus_threadholder*)var->data.p)->references++;
+		return;
+	case ORCUS_TYPE_SOCKET:
+		((orcus_socketwrapper*)var->data.p)->references++;
 		return;
 	default:
 		{
@@ -475,6 +491,9 @@ inline void orcus_decrement_variable_refrence_count(const orcus_variable* const 
 		return;
 	case ORCUS_TYPE_THREAD:
 		((orcus_threadholder*)var->data.p)->references--;
+		return;
+	case ORCUS_TYPE_SOCKET:
+		((orcus_socketwrapper*)var->data.p)->references--;
 		return;
 	default:
 	{
