@@ -365,10 +365,18 @@ void orcus_lib_network_addr_tostring(orcus_state* O, const orcus_int args_in, co
 
 //takes: port (optional) returns: socket object, opened port 
 void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
-	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 0,1)) { return; }
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 0,2)) { return; }
+
+	bool ipv4 = false;
+	if (args_in >= 2) {
+		orcus_variable v;
+		orcus_popstack(O, &v);
+		ipv4 = orcus_checkbool(&v);
+		orcus_release_var(&v);
+	}
 
 	unsigned short port = 0;
-	if (args_in) {
+	if (args_in>=1) {
 		orcus_variable v;
 		orcus_popstack(O, &v);
 		if (v.type != ORCUS_TYPE_INT && v.type) {
@@ -376,8 +384,9 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 			orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &v, ORCUS_TYPE_INT, 1);
 			return;
 		}
-		port = (unsigned short)(v.data.i&0xFFFF);
+		if(v.type)port = (unsigned short)(v.data.i&0xFFFF);
 	}
+	
 
 	orcus_socketwrapper* swrap =(orcus_socketwrapper*)malloc(sizeof(orcus_socketwrapper));
 	if (!swrap) {
@@ -389,20 +398,45 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 
 #ifdef _WIN32
 	char zero = 0;
-	SOCKET s=socket(AF_INET6,SOCK_DGRAM,0);
-	setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
-	sockaddr_in6 addr= {0};
-	addr.sin6_family = AF_INET6;
-	addr.sin6_port = htons(port);
-	addr.sin6_addr = in6addr_any;
-	if (bind(s, (sockaddr*)&addr, sizeof(addr)) == 0) {
-		int len = sizeof(addr);
-		getsockname(s, (sockaddr*)&addr, &len);
-		port = ntohs(addr.sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
+	SOCKET s;
+	size_t size_addr = 0;
+	void* addrptr=nullptr;
+
+	if (ipv4) {
+		s = socket(AF_INET, SOCK_DGRAM, 0);
+		sockaddr_in addr = { 0 };
+		addr.sin_family = AF_INET;
+		addr.sin_port = htons(port);
+		addr.sin_addr = in4addr_any;
+		size_addr = sizeof(sockaddr_in);
+		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+	}
+	else {
+		s = socket(AF_INET6, SOCK_DGRAM, 0);
+		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
+		sockaddr_in6 addr = { 0 };
+		addr.sin6_family = AF_INET6;
+		addr.sin6_port = htons(port);
+		addr.sin6_addr = in6addr_any;
+		size_addr = sizeof(sockaddr_in6);
+		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+	}
+
+	if (bind(s, (sockaddr*)addrptr, size_addr) == 0) {
+		int len = size_addr;
+		getsockname(s, (sockaddr*)addrptr, &len);
+		if (ipv4) {
+			port = ntohs( ((sockaddr_in*)addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
+		}
+		else {
+			port = ntohs(((sockaddr_in6*)addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
+		}
+		
 		
 		listen(s, udp_backlog_num);
 		swrap->open = true;
 		swrap->sockethandle = s;
+		swrap->protocoltype = ipv4 ? orcus_net_protocol_ipv4 : orcus_net_protocol_ipv6;
 		orcus_variable out;
 		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
 			out.type = ORCUS_TYPE_SOCKET;
@@ -433,20 +467,45 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 	
 #else
 	char zero = 0;
-	SOCKET s = socket(AF_INET6, SOCK_DGRAM, 0);
-	setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
-	sockaddr_in6 addr = { 0 };
-	addr.sin6_family = AF_INET6;
-	addr.sin6_port = htons(port);
-	addr.sin6_addr = in6addr_any;
-	if (bind(s, (sockaddr*)&addr, sizeof(addr)) == 0) {
-		int len = sizeof(addr);
-		getsockname(s, (sockaddr*)&addr, &len);
-		port = ntohs(addr.sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
+	int s;
+	size_t size_addr = 0;
+	void* addrptr = nullptr;
+
+	if (ipv4) {
+		s = socket(AF_INET, SOCK_DGRAM, 0);
+		sockaddr_in addr = { 0 };
+		addr.sin_family = AF_INET;
+		addr.sin_port = htons(port);
+		addr.sin_addr = in4addr_any;
+		size_addr = sizeof(sockaddr_in);
+		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+	}
+	else {
+		s = socket(AF_INET6, SOCK_DGRAM, 0);
+		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
+		sockaddr_in6 addr = { 0 };
+		addr.sin6_family = AF_INET6;
+		addr.sin6_port = htons(port);
+		addr.sin6_addr = in6addr_any;
+		size_addr = sizeof(sockaddr_in6);
+		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+	}
+
+	if (bind(s, (sockaddr*)addrptr, size_addr) == 0) {
+		int len = size_addr;
+		getsockname(s, (sockaddr*)addrptr, &len);
+		if (ipv4) {
+			port = ntohs(((sockaddr_in*)addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
+		}
+		else {
+			port = ntohs(((sockaddr_in6*)addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
+		}
+
 
 		listen(s, udp_backlog_num);
 		swrap->open = true;
 		swrap->sockethandle = s;
+		swrap->protocoltype = ipv4 ? orcus_net_protocol_ipv4 : orcus_net_protocol_ipv6;
 		orcus_variable out;
 		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
 			out.type = ORCUS_TYPE_SOCKET;

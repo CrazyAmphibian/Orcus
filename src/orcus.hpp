@@ -301,6 +301,7 @@ struct orcus_socketwrapper {
 	orcus_uint references = 0;
 	bool open = 0;
 	int sockettype = 0;
+	int protocoltype = 0;
 #ifdef _WIN32
 	SOCKET sockethandle = NULL;
 #else

@@ -97,16 +97,17 @@
 <br>
 
 <div>
-	<h3 class="function"> <span class="type">socket</span>|<span class="type">nil</span>, <span class="type">int</span> create_udp ( <span class="optional">[<span class="type">int</span> port=0]</span> )</h3>
+	<h3 class="function"> <span class="type">socket</span>|<span class="type">nil</span>, <span class="type">int</span> create_udp ( <span class="optional">[<span class="type">int</span> port=0], [<span class="type">bool</span> IPv4=false]</span> )</h3>
 	<p>
 		attempts to create a new UDP socket with the given port.<br>
 		only the lowest 16 bits of the port parameter are read.<br>
 		if port is 0, the system will chose one that's available.<br>
+		defaults to IPv6, unless the second parameter evaluates as true, in which case it will be IPv4.<br>
 		fails if the system has hit the maximum number of sockets, or if the port is already in use by another UDP socket.<br>
 		returns nil and 0 on failure.<br>
 		no socket is created if no output args are requested.<br>
 		<br>
-		configured as an IPv6 connection that can also accept IPv4 requests.<br>
+		IPV6 connections are configured to also accept IPv4 requests.<br>
 		can buffer up to 32 inbound messages at a time.<br>
 		<br>
 		UDP offers message-based communication between sockets.<br>
