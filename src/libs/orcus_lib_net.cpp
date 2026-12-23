@@ -9,6 +9,7 @@
 #include<sys/types.h>
 #include<sys/socket.h>
 #include<sys/netdb.h>
+#include<fcntl.h>
 #endif
 #include <malloc.h>
 #include <string.h>
@@ -398,12 +399,14 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 
 #ifdef _WIN32
 	char zero = 0;
+	u_long one = 1;
 	SOCKET s;
 	size_t size_addr = 0;
 	void* addrptr=nullptr;
 
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_DGRAM, 0);
+		ioctlsocket(s, FIONBIO, &one);
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(port);
@@ -414,6 +417,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 	else {
 		s = socket(AF_INET6, SOCK_DGRAM, 0);
 		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
+		ioctlsocket(s, FIONBIO, &one);
 		sockaddr_in6 addr = { 0 };
 		addr.sin6_family = AF_INET6;
 		addr.sin6_port = htons(port);
@@ -473,6 +477,8 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_DGRAM, 0);
+		int flags = fnctl(s, F_GETFL, 0);
+		fcntl(s,F_SETFL,flags | O_NONBLOCK);
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(port);
@@ -482,6 +488,8 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 	}
 	else {
 		s = socket(AF_INET6, SOCK_DGRAM, 0);
+		int flags = fnctl(s, F_GETFL, 0);
+		fcntl(s, F_SETFL, flags | O_NONBLOCK);
 		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
 		sockaddr_in6 addr = { 0 };
 		addr.sin6_family = AF_INET6;
@@ -543,7 +551,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 
 
 //takes: socket
-void orcus_lib_network_create_close_socket(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
+void orcus_lib_network_close_socket(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
 	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 1)) { return; }
 
 	orcus_variable v;
@@ -562,6 +570,36 @@ void orcus_lib_network_create_close_socket(orcus_state* O, const orcus_int args_
 		close(s->sockethandle);
 #endif
 		s->open = false;
+	}
+
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 0);
+}
+
+//takes: socket
+void orcus_lib_network_socket_accept(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 1)) { return; }
+
+	orcus_variable v;
+	orcus_popstack(O, &v);
+	if (v.type != ORCUS_TYPE_SOCKET && v.type) {
+		orcus_release_var(&v);
+		orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &v, ORCUS_TYPE_SOCKET, 1);
+		return;
+	}
+
+	orcus_socketwrapper* s = (orcus_socketwrapper*)v.data.p;
+	if (s->open) {
+#ifdef _WIN32
+		read_additional_connection:
+		SOCKET news=accept(s->sockethandle, NULL, NULL);
+		if (news != INVALID_SOCKET) {
+
+			goto read_additional_connection;
+		}
+#else
+		
+#endif
+
 	}
 
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 0);

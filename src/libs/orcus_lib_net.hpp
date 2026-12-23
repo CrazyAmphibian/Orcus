@@ -8,7 +8,7 @@
 void orcus_lib_network_resolve_address(orcus_state* O, const orcus_int args_in, const orcus_int args_out);
 void orcus_lib_network_addr_tostring(orcus_state* O, const orcus_int args_in, const orcus_int args_out);
 void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const orcus_int args_out);
-void orcus_lib_network_create_close_socket(orcus_state* O, const orcus_int args_in, const orcus_int args_out);
+void orcus_lib_network_close_socket(orcus_state* O, const orcus_int args_in, const orcus_int args_out);
 
 const orcus_int orcus_net_protocol_none = 0;
 const orcus_int orcus_net_protocol_ipv4 = 1;
