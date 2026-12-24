@@ -185,15 +185,42 @@
 	<p>
 		attempts to send the given address and port the provided string, via the socket.<br>
 		returns how many bytes were sent, or 0 on failure<br>
-		should only be used for a UDP socket, as a TCP socket will always fail to send data to a destination other than the one it is connected to.
+		should only be used for a UDP socket, as a TCP socket will always fail to send data to a destination other than the one it is connected to.<br>
+		while UDP has a message size limit of 65,507 bytes, it is recommended to stay well under that, as large messages will require fragmentation that reduces reliability and speed, as well as there being various system-dependent buffer limits. it is suggested to keep messages at or under 1,200 bytes for maximum portability and reliability, though you can reasonably go higher.<br>
 	</p>
 	
 	<p class="codeblock">
-		socket=netsock.create_udp(8765)
-		netsock.send_address(socket,server_address,8766,"HELLO!")
+		socket=netsock.create_udp(8765)<br>
+		netsock.send_address(socket,server_address,8766,"HELLO!")<br>
 	</p>
 </div>
 <br>
+
+
+<div>
+	<h3 class="function"> <span class="type">string</span>|<span class="type">nil</span>, <span class="type">string</span>|<span class="type">int</span>|<span class="type">nil</span>, <span class="type">int</span>|<span class="type">nil</span> receive ( <span class="type">socket</span> socket, <span class="optional">[<span class="type">int</span> handle=any]</span> )</h3>
+	<p>
+		attempts to read incoming data from the provided socket.<br>
+		if no args out are requested, the data is instead discarded.<br>
+		returns nil if there is no data, or if an error occurred.<br>
+		if a handle is provided, that specific handle will be looked at only, otherwise, the first available connection with data will be used instead. if the socket does not contain the handle, then no data will be read.<br> 
+		<br>
+		if a UDP socket is given, returns the first valid message received from any other socket, as well as the port and IP which sent the packet. the handle parameter does nothing and is ignored.<br>
+		if a TCP socket is given, returns the buffer stream contents from the chosen connection, clearing it in the process, as well as returning the handle that was read from.<br>
+	</p>
+	
+	<p class="codeblock">
+		//for UDP, loop will read then process all buffered datagrams<br>
+		while true do<br>
+			&emsp;&emsp;data,ip,port=netsock.recieve(socket)<br>
+			&emsp;&emsp;if not data then break end<br>
+			&emsp;&emsp;decode_packet(data,ip,port)<br>
+		end<br>
+	</p>
+</div>
+<br>
+
+
 
 </body>
 </html>

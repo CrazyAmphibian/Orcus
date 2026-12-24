@@ -394,7 +394,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
 		return;
 	}
-	memset(swrap, 0, sizeof(swrap));
+	memset(swrap, 0, sizeof(orcus_socketwrapper));
 	swrap->sockettype = orcus_net_socket_udp;
 
 #ifdef _WIN32
@@ -811,6 +811,7 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		addr = (sockaddr*)&d_addr;
 		memcpy( &(d_addr.sin_addr) , ip->ptr, 4);
 		d_addr.sin_port = ntohs(portvar.data.i);
+		d_addr.sin_family = AF_INET;
 	}
 	else { //ipv6
 		if (ip->size != 16) { //invalid IP check
@@ -821,6 +822,7 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		addr = (sockaddr*)&d_addr;
 		memcpy(&(d_addr.sin6_addr.u), ip->ptr, 16);
 		d_addr.sin6_port = ntohs(portvar.data.i);
+		d_addr.sin6_family = AF_INET6;
 	}
 
 	size_sent = sendto(s->sockethandle,msg->ptr ,msg->size,0, addr,addr_size);
@@ -878,6 +880,131 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 
 
 //takes: socket, optional handle (TCP only). returns: string, ip and port (UDP) or handle (TCP)
-void orcus_lib_network_socket_recieve(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
+void orcus_lib_network_socket_receive(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 1,2)) { return; }
 
+
+	orcus_variable handlevar;
+	handlevar.type = ORCUS_TYPE_NIL;
+	if (args_in >= 2) {
+		orcus_popstack(O, &handlevar);
+		if (handlevar.type && handlevar.type != ORCUS_TYPE_INT) {
+			orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &handlevar, ORCUS_TYPE_INT, 2);
+			orcus_release_var(&handlevar);
+			return;
+		}
+	}
+
+
+	orcus_variable v;
+	orcus_popstack(O, &v);
+	if (v.type != ORCUS_TYPE_SOCKET) {
+		orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &v, ORCUS_TYPE_SOCKET, 1);
+		orcus_release_var(&v);
+		return;
+	}
+
+	orcus_socketwrapper* s = (orcus_socketwrapper*)v.data.p;
+	
+	char* data = nullptr;
+	orcus_int data_size = 0;
+	unsigned short port=0;
+	orcus_string* address=nullptr;
+	orcus_string* data_str = nullptr;
+	int readsockettype = 0;
+
+
+	sockaddr_storage addr = {0};
+	int size_addr = sizeof(sockaddr_storage);
+
+#ifdef _WIN32
+
+	SOCKET readfrom = s->sockethandle;
+	if (s->sockettype == orcus_net_socket_tcp) {
+
+	}
+	else if(s->sockettype == orcus_net_socket_udp) {
+		u_long neededlen=0;
+		ioctlsocket(readfrom, FIONREAD, &neededlen);
+		
+		data=(char*)malloc(neededlen);
+		if (!data && neededlen>0) {
+			orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
+			orcus_release_var(&v);
+			return;
+		}
+		data_size = neededlen;
+			
+		int charsread=recvfrom(readfrom, data, data_size, 0, (sockaddr*)&addr, &size_addr);
+		if(charsread>=0){
+			if (addr.ss_family==AF_INET) {
+				sockaddr_in addr_data = *(sockaddr_in*)&addr;
+				port = ntohs(addr_data.sin_port);
+				address = orcus_cstring_to_mstring((char*)&addr_data.sin_addr,sizeof(uint32_t));
+				readsockettype = s->sockettype;
+			}
+			else if (addr.ss_family == AF_INET6) {
+				sockaddr_in6 addr_data = *(sockaddr_in6*)&addr;
+				port = ntohs(addr_data.sin6_port);
+				address = orcus_cstring_to_mstring((char*)&addr_data.sin6_addr, 16);
+				readsockettype = s->sockettype;
+			}
+			data_str = orcus_cstring_promote_to_mstring(data, charsread);
+		}
+		
+	}
+	
+#else
+
+#endif
+
+	orcus_variable out;
+	bool yay = false;
+	if (readsockettype == orcus_net_socket_udp) {
+		if (data_str && address) {
+			if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
+				out.data.p = data_str; out.type = ORCUS_TYPE_STRING; orcus_pushstack(O, &out);
+			}
+			else {
+				orcus_mstring_delete(data_str);
+			}
+			if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 2)) {
+				out.data.p = address; out.type = ORCUS_TYPE_STRING; orcus_pushstack(O, &out);
+			}
+			else {
+				orcus_mstring_delete(address);
+			}
+			if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 3)) { out.data.i = port; out.type = ORCUS_TYPE_INT; orcus_pushstack(O, &out); }
+			yay = true;
+		}
+	}else if (readsockettype == orcus_net_socket_tcp) {
+		if (data_str) {
+			if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
+				out.data.p = data_str; out.type = ORCUS_TYPE_STRING; orcus_pushstack(O, &out);
+			}
+			else {
+				orcus_mstring_delete(data_str);
+			}
+			if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 2)) { out.data.i = (orcus_int)readfrom; out.type = ORCUS_TYPE_INT; orcus_pushstack(O, &out); }
+			if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 3)) { out.data.i = 0; out.type = ORCUS_TYPE_NIL; orcus_pushstack(O, &out); }
+			if (address)free(address->ptr);
+			free(address);
+			yay = true;
+		}
+	}
+
+	if (!yay){
+		free(data); //FAILIURE
+		if(address)free(address->ptr);
+		free(address);
+		free(data_str);
+
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) { out.data.i = 0; out.type = ORCUS_TYPE_NIL; orcus_pushstack(O, &out); }
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 2)) {out.data.i = 0;out.type = ORCUS_TYPE_NIL; orcus_pushstack(O, &out); }
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 3)) {out.data.i = 0;out.type = ORCUS_TYPE_NIL; orcus_pushstack(O, &out); }
+	}
+
+
+
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 3);
 }
