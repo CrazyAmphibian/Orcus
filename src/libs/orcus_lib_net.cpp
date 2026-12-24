@@ -6,9 +6,9 @@
 #include<ws2def.h>
 #include<Windows.h>
 #else
+#include<errno.h>
 #include<sys/types.h>
 #include<sys/socket.h>
-#include<sys/netdb.h>
 #include<fcntl.h>
 #endif
 #include <malloc.h>
@@ -1119,6 +1119,13 @@ void orcus_lib_network_socket_receive(orcus_state* O, const orcus_int args_in, c
 
 	SOCKET readfrom = s->sockethandle;
 	if (s->sockettype == orcus_net_socket_tcp) {
+		readfrom = INVALID_SOCKET; //so we don't read from a place we shouldn't
+		if (handlevar.type) { //search for specific connection
+
+		}
+		else { //search for first avalible connection with data in it
+
+		}
 
 	}
 	else if(s->sockettype == orcus_net_socket_udp) {
@@ -1215,7 +1222,124 @@ void orcus_lib_network_socket_receive(orcus_state* O, const orcus_int args_in, c
 void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
 	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 3)) { return; }
 
+	orcus_variable var_prot;
+	orcus_popstack(O, &var_prot);
+	if (var_prot.type != ORCUS_TYPE_STRING) {
+		orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &var_prot, ORCUS_TYPE_STRING, 3);
+		orcus_release_var(&var_prot);
+		return;
+	}
+
+	orcus_variable var_addr;
+	orcus_popstack(O, &var_addr);
+	if (var_addr.type != ORCUS_TYPE_STRING) {
+		orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &var_addr, ORCUS_TYPE_STRING, 2);
+		orcus_release_var(&var_addr);
+		return;
+	}
+
+	orcus_variable v;
+	orcus_popstack(O, &v);
+	if (v.type != ORCUS_TYPE_SOCKET) {
+		orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &v, ORCUS_TYPE_SOCKET, 1);
+		orcus_release_var(&v);
+		return;
+	}
+
+	orcus_socketwrapper* s = (orcus_socketwrapper*)v.data.p;
+	orcus_string* adstr = (orcus_string*)var_addr.data.p;
+	var_prot.data.i &= 0xFFFF;
+
+	orcus_variable out;
+	out.type = ORCUS_TYPE_INT;
+	out.data.i = 0;
+
+	sockaddr_storage addr = { 0 };
+	int size_addr = sizeof(sockaddr_storage);
+
+#ifdef _WIN32
+	
+	if (adstr->size == orcus_size_ipv4_addr) {
+		sockaddr_in data_addr = {};
+		size_addr = sizeof(data_addr);
+		data_addr.sin_family = AF_INET;
+		data_addr.sin_port = htons((unsigned short)var_prot.data.i);
+		memcpy(&data_addr.sin_addr, adstr->ptr, orcus_size_ipv4_addr);
+		memcpy(&addr, &data_addr, size_addr);
+	}else if (adstr->size == orcus_size_ipv4_addr) {
+		sockaddr_in6 data_addr = {};
+		size_addr = sizeof(data_addr);
+		data_addr.sin6_family = AF_INET6;
+		data_addr.sin6_port = htons((unsigned short)var_prot.data.i);
+		memcpy(&data_addr.sin6_addr, adstr->ptr, orcus_size_ipv6_addr);
+		memcpy(&addr, &data_addr, size_addr);
+	}
+	else {
+		out.data.i = 0;
+	}
+
+	if (connect(s->sockethandle,(sockaddr*)&addr,size_addr) == -1) {
+		int err=WSAGetLastError();
+		if (err == WSAEISCONN) { //already connected
+			out.data.i = 1;
+		}
+		else if (err==WSAEWOULDBLOCK || err == WSAEALREADY) { //pending
+			out.data.i = -1;
+		}
+		else{ //failed
+			out.data.i = 0;
+		}
+	}
+	else {//success
+		out.data.i = 1;
+	}
+
+#else
+	if (adstr->size == orcus_size_ipv4_addr) {
+		sockaddr_in data_addr = {};
+		size_addr = sizeof(data_addr);
+		data_addr.sin_family = AF_INET;
+		data_addr.sin_port = htons((unsigned short)var_prot.data.i);
+		memcpy(&data_addr.sin_addr, adstr->ptr, orcus_size_ipv4_addr);
+		memcpy(&addr, &data_addr, size_addr);
+	}
+	else if (adstr->size == orcus_size_ipv4_addr) {
+		sockaddr_in6 data_addr = {};
+		size_addr = sizeof(data_addr);
+		data_addr.sin6_family = AF_INET6;
+		data_addr.sin6_port = htons((unsigned short)var_prot.data.i);
+		memcpy(&data_addr.sin6_addr, adstr->ptr, orcus_size_ipv6_addr);
+		memcpy(&addr, &data_addr, size_addr);
+	}
+	else {
+		out.data.i = 0;
+	}
+
+	if (connect(s->sockethandle, (sockaddr*)&addr, size_addr) == -1) {
+		if (errno == EISCONN) { //already connected
+			out.data.i = 1;
+		}
+		else if (errno == EALREADY || errno == EAGAIN || errno == EINPROGRESS) { //pending
+			out.data.i = -1;
+		}
+		else { //failed
+			out.data.i = 0;
+		}
+	}
+	else {//success
+		out.data.i = 1;
+	}
+
+#endif
+
+	if (args_out) {
+		orcus_pushstack(O, &out);
+	}
 
 
 
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 1);
 }
+
+
+

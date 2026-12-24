@@ -19,12 +19,14 @@ inline bool arg_is_string(const char* arg, const char* check) {
 }
 
 int main(int argc, char** argv) {
+#ifdef _WIN32
 	WSADATA wsa;
 	int netres=WSAStartup(MAKEWORD(2, 2), &wsa);
 	if (netres != 0) {
 		printf("unable to start winsock.\n");
 		return 0;
 	}
+#endif
 
 	bool interactivemode = false;
 	orcus_array* arg_arr=orcus_newarray();
@@ -240,6 +242,8 @@ int main(int argc, char** argv) {
 		goto start;
 	}
 
+#ifdef _WIN32
 	WSACleanup();
+#endif
 	return 0;
 }

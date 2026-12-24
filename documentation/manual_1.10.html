@@ -260,14 +260,23 @@
 <div>
 	<h3 class="function"> <span class="type">int</span> connect ( <span class="type">socket</span> socket, <span class="type">string</span> address, <span class="type">int</span> port)</h3>
 	<p>
-		attempts to initiate connection between two TCP sockets.<br>
+		attempts to initiate connection between two TCP sockets, which is required for them to communicate.<br>
+		if a UDP socket is given, it will ignore all incoming traffic that does not originate from the connected location.<br>
 		returns 1 if the connection was successfully created, -1 if it is pending, or 0 if it failed.<br>
-		if a UDP socket is given, it is ignored and treats it as success.<br>
+		always fails if address is not a valid address string.<br>
 	</p>
 	
 	<p class="codeblock">
-		socket=netsock.create_tcp()<br>
-		netsock.connect(socket,server_address,8766)<br>
+		//example: a TCP server-client initialization<br>
+		//server side<br>
+		server_socket=netsock.create_tcp(8766)<br>
+		<br>
+		//client side<br>
+		client_socket=netsock.create_tcp()<br>
+		netsock.connect(client_socket,server_address,8766)<br>
+		<br>
+		//server side<br>
+		netsock.acceptcons(server_socket)<br>
 	</p>
 </div>
 <br>
