@@ -550,6 +550,204 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 }
 
 
+//takes: port (optional) returns: socket object, opened port 
+void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 0, 2)) { return; }
+
+	bool ipv4 = false;
+	if (args_in >= 2) {
+		orcus_variable v;
+		orcus_popstack(O, &v);
+		ipv4 = orcus_checkbool(&v);
+		orcus_release_var(&v);
+	}
+
+	unsigned short port = 0;
+	if (args_in >= 1) {
+		orcus_variable v;
+		orcus_popstack(O, &v);
+		if (v.type != ORCUS_TYPE_INT && v.type) {
+			orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &v, ORCUS_TYPE_INT, 1);
+			orcus_release_var(&v);
+			return;
+		}
+		if (v.type)port = (unsigned short)(v.data.i & 0xFFFF);
+	}
+
+
+	orcus_socketwrapper* swrap = (orcus_socketwrapper*)malloc(sizeof(orcus_socketwrapper));
+	if (!swrap) {
+		orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
+		return;
+	}
+	memset(swrap, 0, sizeof(orcus_socketwrapper));
+	swrap->sockettype = orcus_net_socket_tcp;
+
+#ifdef _WIN32
+	SOCKET* clientbuffer=(SOCKET*)malloc(orcus_max_connections * sizeof(SOCKET));
+#else
+	int* clientbuffer = (int*)malloc(orcus_max_connections * sizeof(int));
+#endif
+	swrap->connected_sockets = clientbuffer;
+	if (!clientbuffer) {
+		free(swrap);
+		orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
+		return;
+	}
+
+#ifdef _WIN32
+	char zero = 0;
+	u_long one = 1;
+	SOCKET s;
+	size_t size_addr = 0;
+	void* addrptr = nullptr;
+
+	if (ipv4) {
+		s = socket(AF_INET, SOCK_STREAM, 0);
+		ioctlsocket(s, FIONBIO, &one);
+		sockaddr_in addr = { 0 };
+		addr.sin_family = AF_INET;
+		addr.sin_port = htons(port);
+		addr.sin_addr = in4addr_any;
+		size_addr = sizeof(sockaddr_in);
+		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+	}
+	else {
+		s = socket(AF_INET6, SOCK_STREAM, 0);
+		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
+		ioctlsocket(s, FIONBIO, &one);
+		sockaddr_in6 addr = { 0 };
+		addr.sin6_family = AF_INET6;
+		addr.sin6_port = htons(port);
+		addr.sin6_addr = in6addr_any;
+		size_addr = sizeof(sockaddr_in6);
+		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+	}
+
+	if (bind(s, (sockaddr*)addrptr, size_addr) == 0) {
+		int len = size_addr;
+		getsockname(s, (sockaddr*)addrptr, &len);
+		if (ipv4) {
+			port = ntohs(((sockaddr_in*)addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
+		}
+		else {
+			port = ntohs(((sockaddr_in6*)addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
+		}
+
+
+		listen(s, orcus_max_pending_connections);
+		swrap->open = true;
+		swrap->sockethandle = s;
+		swrap->protocoltype = ipv4 ? orcus_net_protocol_ipv4 : orcus_net_protocol_ipv6;
+		orcus_variable out;
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
+			out.type = ORCUS_TYPE_SOCKET;
+			out.data.p = swrap;
+			orcus_pushstack(O, &out);
+		}
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 2)) {
+			out.type = ORCUS_TYPE_INT;
+			out.data.i = port;
+			orcus_pushstack(O, &out);
+		}
+
+	}
+	else {
+		free(swrap);
+		orcus_variable out;
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
+			out.type = ORCUS_TYPE_NIL;
+			out.data.i = 0;
+			orcus_pushstack(O, &out);
+		}
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 2)) {
+			out.type = ORCUS_TYPE_INT;
+			out.data.i = 0;
+			orcus_pushstack(O, &out);
+		}
+	}
+
+#else
+	char zero = 0;
+	int s;
+	size_t size_addr = 0;
+	void* addrptr = nullptr;
+
+	if (ipv4) {
+		s = socket(AF_INET, SOCK_STREAM, 0);
+		int flags = fnctl(s, F_GETFL, 0);
+		fcntl(s, F_SETFL, flags | O_NONBLOCK);
+		sockaddr_in addr = { 0 };
+		addr.sin_family = AF_INET;
+		addr.sin_port = htons(port);
+		addr.sin_addr = in4addr_any;
+		size_addr = sizeof(sockaddr_in);
+		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+	}
+	else {
+		s = socket(AF_INET6, SOCK_STREAM, 0);
+		int flags = fnctl(s, F_GETFL, 0);
+		fcntl(s, F_SETFL, flags | O_NONBLOCK);
+		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
+		sockaddr_in6 addr = { 0 };
+		addr.sin6_family = AF_INET6;
+		addr.sin6_port = htons(port);
+		addr.sin6_addr = in6addr_any;
+		size_addr = sizeof(sockaddr_in6);
+		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+	}
+
+	if (bind(s, (sockaddr*)addrptr, size_addr) == 0) {
+		int len = size_addr;
+		getsockname(s, (sockaddr*)addrptr, &len);
+		if (ipv4) {
+			port = ntohs(((sockaddr_in*)addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
+		}
+		else {
+			port = ntohs(((sockaddr_in6*)addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
+		}
+
+
+		listen(s, orcus_max_pending_connections);
+		swrap->open = true;
+		swrap->sockethandle = s;
+		swrap->protocoltype = ipv4 ? orcus_net_protocol_ipv4 : orcus_net_protocol_ipv6;
+		orcus_variable out;
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
+			out.type = ORCUS_TYPE_SOCKET;
+			out.data.p = swrap;
+			orcus_pushstack(O, &out);
+		}
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 2)) {
+			out.type = ORCUS_TYPE_INT;
+			out.data.i = port;
+			orcus_pushstack(O, &out);
+		}
+
+	}
+	else {
+		free(swrap);
+		orcus_variable out;
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
+			out.type = ORCUS_TYPE_NIL;
+			out.data.i = 0;
+			orcus_pushstack(O, &out);
+		}
+		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 2)) {
+			out.type = ORCUS_TYPE_INT;
+			out.data.i = 0;
+			orcus_pushstack(O, &out);
+		}
+	}
+
+#endif
+
+
+
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 2);
+}
+
+
 //takes: socket
 void orcus_lib_network_close_socket(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
 	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 1)) { return; }
@@ -1007,4 +1205,17 @@ void orcus_lib_network_socket_receive(orcus_state* O, const orcus_int args_in, c
 
 
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 3);
+}
+
+
+
+
+
+//takes: socket (TCP only), ip, port. returns: bool
+void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 3)) { return; }
+
+
+
+
 }

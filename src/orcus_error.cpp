@@ -20,7 +20,8 @@ const char* typetostring[ORCUS_LAST_STOCK_TYPE+1] = {
 	"array",
 	"function",
 	"file",
-	"thread"
+	"thread",
+	"socket"
 };
 
 inline const char* get_type_string(orcus_type type) {

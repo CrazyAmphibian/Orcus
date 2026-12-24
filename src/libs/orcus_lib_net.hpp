@@ -14,6 +14,7 @@ void orcus_lib_network_socket_get_connected(orcus_state* O, const orcus_int args
 void orcus_lib_network_socket_remove_connected(orcus_state* O, const orcus_int args_in, const orcus_int args_out);
 void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int args_in, const orcus_int args_out);
 void orcus_lib_network_socket_receive(orcus_state* O, const orcus_int args_in, const orcus_int args_out);
+void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const orcus_int args_out);
 
 const orcus_int orcus_net_protocol_none = 0;
 const orcus_int orcus_net_protocol_ipv4 = 1;

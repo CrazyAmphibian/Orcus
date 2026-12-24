@@ -1313,6 +1313,14 @@ orcus_string* orcus_tostring(const orcus_variable* const ORCUS_CPP_restrict var)
 		}
 		tstr = orcus_cstring_to_mstring(tout, strlen(tout));
 		break;
+	case ORCUS_TYPE_SOCKET:
+		tint = snprintf(tout, sizeof(tout), "socket %p", var->data.p);
+		if (tint == -1) {
+			return nullptr;
+		}
+		tstr = orcus_cstring_to_mstring(tout, strlen(tout));
+		break;
+		break;
 	default:
 		{
 		orcus_custom_typedef* def = orcus_get_type_def(var->type);
@@ -2053,6 +2061,7 @@ static void __attribute__((constructor)) dynamic_lib_load() {
 	orcus_register_library(orcus_lib_network_socket_remove_connected, "removecon", "netsock");
 	orcus_register_library(orcus_lib_network_socket_send_to_address, "send_address", "netsock");
 	orcus_register_library(orcus_lib_network_socket_receive, "receive", "netsock");
+	orcus_register_library(orcus_lib_network_create_tcp, "create_tcp", "netsock");
 
 	orcus_register_library((void*)&orcus_net_socket_none, "SOCKET_NONE", "netsock", ORCUS_TYPE_INT);
 	orcus_register_library((void*)&orcus_net_socket_tcp, "SOCKET_TCP", "netsock", ORCUS_TYPE_INT);
