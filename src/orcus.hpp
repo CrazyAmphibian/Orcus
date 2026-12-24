@@ -302,10 +302,14 @@ struct orcus_socketwrapper {
 	bool open = 0;
 	int sockettype = 0;
 	int protocoltype = 0;
+
+	unsigned short num_connected_sockets = 0;
 #ifdef _WIN32
 	SOCKET sockethandle = NULL;
+	SOCKET* connected_sockets = nullptr;
 #else
 	int sockethandle = NULL;
+	int* connected_sockets = nullptr;
 #endif
 };
 

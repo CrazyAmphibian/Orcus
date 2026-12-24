@@ -789,6 +789,16 @@ void orcus_release_var(orcus_variable* const ORCUS_CPP_restrict var) {
 #else
 				if (s->open)close(s->sockethandle);
 #endif
+				if (s->connected_sockets) {
+					while (s->num_connected_sockets--) {
+#ifdef _WIN32
+						closesocket(s->connected_sockets[s->num_connected_sockets]);
+#else
+						close(s->connected_sockets[s->num_connected_sockets]);
+#endif
+					}
+					free(s->connected_sockets);
+				}
 				free(s);
 			}
 		}
@@ -2038,6 +2048,10 @@ static void __attribute__((constructor)) dynamic_lib_load() {
 	orcus_register_library(orcus_lib_network_addr_tostring, "addresstostring", "netsock");
 	orcus_register_library(orcus_lib_network_create_udp, "create_udp", "netsock");
 	orcus_register_library(orcus_lib_network_close_socket, "close", "netsock");
+	orcus_register_library(orcus_lib_network_socket_accept, "acceptcons", "netsock");
+	orcus_register_library(orcus_lib_network_socket_get_connected, "getcons", "netsock");
+	orcus_register_library(orcus_lib_network_socket_remove_connected, "removecon", "netsock");
+	orcus_register_library(orcus_lib_network_socket_send_to_address, "send_address", "netsock");
 
 	orcus_register_library((void*)&orcus_net_socket_none, "SOCKET_NONE", "netsock", ORCUS_TYPE_INT);
 	orcus_register_library((void*)&orcus_net_socket_tcp, "SOCKET_TCP", "netsock", ORCUS_TYPE_INT);

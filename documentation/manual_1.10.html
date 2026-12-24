@@ -128,6 +128,72 @@
 <br>
 
 
+<div>
+	<h3 class="function"> <span class="type">int</span> acceptcons ( <span class="type">socket</span> socket, <span class="optional">[<span class="type">int</span> num_to_accept=all]</span> )</h3>
+	<p>
+		accepts pending incoming connections.<br>
+		for UDP, this is not needed to send and receive data from other sockets, and has no effect on the network, and it should be ignored.<br>
+		for TCP, this is required to send and receive data from other sockets.<br>
+		optional second arg can be used to limit the number of connections processed. if set, the number accepted will not exceed the provided int, but may be less if issues are encountered.<br>
+		returns the number of socket connections that were accepted.<br>
+		returns 0 on failure<br>
+	</p>
+	
+	<p class="codeblock">
+		netsock.acceptcons(socket)
+	</p>
+</div>
+<br>
+
+<div>
+	<h3 class="function"> <span class="type">array</span> getcons ( <span class="type">socket</span> socket )</h3>
+	<p>
+		returns an array containing all of a socket's connections, as system handle integers.<br>
+		for UDP, this will always be an empty array, as UDP does not track connections.<br>
+	</p>
+	
+	<p class="codeblock">
+		print("we have ".. #netsock.getcons(socket) .."clients connected to us")
+	</p>
+</div>
+<br>
+
+<div>
+	<h3 class="function"> <span class="type">void</span> removecon ( <span class="type">socket</span> socket, <span class="type">int</span> handle )</h3>
+	<p>
+		closes and removes a connection from a socket, freeing a slot for another to connect.<br>
+		does nothing if the handle is invalid.<br>
+		does nothing if the socket has no connections, such as UDP.<br>
+	</p>
+	
+	<p class="codeblock">
+		cons=netsock.getcons(socket)<br>
+		iterate(cons,function(i,handle)<br>
+			&emsp;&emsp;if should_prune_connection(handle) then<br>
+				&emsp;&emsp;&emsp;&emsp;netsock.removecon(socket,handle)<br>
+			&emsp;&emsp;end<br>
+		end)<br>
+		netsock.acceptcons(socket)<br>
+	</p>
+</div>
+<br>
+
+
+
+<div>
+	<h3 class="function"> <span class="type">int</span> send_address ( <span class="type">socket</span> socket, <span class="type">string</span> address, <span class="type">int</span> port, <span class="type">string</span> message )</h3>
+	<p>
+		attempts to send the given address and port the provided string, via the socket.<br>
+		returns how many bytes were sent, or 0 on failure<br>
+		should only be used for a UDP socket, as a TCP socket will always fail to send data to a destination other than the one it is connected to.
+	</p>
+	
+	<p class="codeblock">
+		socket=netsock.create_udp(8765)
+		netsock.send_address(socket,server_address,8766,"HELLO!")
+	</p>
+</div>
+<br>
 
 </body>
 </html>
