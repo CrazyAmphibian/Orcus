@@ -12,6 +12,7 @@
 #include<sys/ioctl.h>
 #include<fcntl.h>
 #include<netdb.h>
+#include<poll.h>
 #endif
 #include <malloc.h>
 #include <string.h>
@@ -240,8 +241,7 @@ void orcus_lib_network_resolve_address(orcus_state* O,const orcus_int args_in, c
 				}
 				else { //IPV6
 					sockaddr_in6* addr = (sockaddr_in6*)workinginfo->ai_addr;
-					unsigned char* ip = addr->sin6_addr.u.Byte;
-					orcus_mstring_addchars(addrstr, (char*)ip, sizeof(addr->sin6_addr.u.Byte));
+					orcus_mstring_addchars(addrstr, (char*)&addr->sin6_addr, orcus_size_ipv6_addr);
 				}
 				temp.type = ORCUS_TYPE_STRING;
 				temp.data.p = addrstr;
@@ -482,7 +482,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(port);
-		addr.sin_addr = in4addr_any;
+		addr.sin_addr = inaddr_any;
 		size_addr = sizeof(sockaddr_in);
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
@@ -676,7 +676,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(port);
-		addr.sin_addr = in4addr_any;
+		addr.sin_addr = inaddr_any;
 		size_addr = sizeof(sockaddr_in);
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
