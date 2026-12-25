@@ -2070,6 +2070,7 @@ static void __attribute__((constructor)) dynamic_lib_load() {
 	orcus_register_library(orcus_lib_network_socket_get_open, "isopen", "netsock");
 	orcus_register_library(orcus_lib_network_socket_get_type, "gettype", "netsock");
 	orcus_register_library(orcus_lib_network_socket_get_protocol, "getprotocol", "netsock");
+	orcus_register_library(orcus_lib_network_socket_buffered, "buffered", "netsock");
 
 	orcus_register_library((void*)&orcus_net_socket_none, "SOCKET_NONE", "netsock", ORCUS_TYPE_INT);
 	orcus_register_library((void*)&orcus_net_socket_tcp, "SOCKET_TCP", "netsock", ORCUS_TYPE_INT);

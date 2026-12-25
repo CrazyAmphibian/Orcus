@@ -417,5 +417,31 @@
 </div>
 <br>
 
+
+<div>
+	<h3 class="function"> <span class="type">int</span> buffered ( <span class="type">socket</span> socket, <span class="optional">[<span class="type">int</span> handle=any]</span> )</h3>
+	<p>
+		returns the size of available data of the receiving buffer of the socket.<br>
+		can take a handle int to specify which connected socket to look at. if not specified, the first connection with data will be probed instead. this parameter has no effect on a UDP socket.<br>
+		returns 0 on failure.<br>
+		for a TCP socket, this is how many bytes are able to be read from the buffer.<br>
+		for a UDP socket, this is how many bytes are stored in the incoming buffer, and is not to be confused with the size of the first readable message.<br>
+	</p>
+	
+	<p class="codeblock">
+		if netsock.buffered(socket) then //to only read if there's data<br> 
+			&emsp;&emsp;data=netsock.receive(socket)<br>
+		end<br>
+		<br>
+		//alternatively, only read if there is a certain amount of data (useful for TCP connections)<br>
+		if netsock.buffered(socket,clienthandle)>1000 then<br>
+			&emsp;&emsp;data=netsock.receive(socket,clienthandle)<br>
+		end<br>
+	</p>
+</div>
+<br>
+
+
+
 </body>
 </html>

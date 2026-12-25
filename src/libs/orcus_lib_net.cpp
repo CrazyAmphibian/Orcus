@@ -10,6 +10,7 @@
 #include<sys/types.h>
 #include<sys/socket.h>
 #include<fcntl.h>
+#include<netdb.h>
 #endif
 #include <malloc.h>
 #include <string.h>
@@ -475,7 +476,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_DGRAM, 0);
-		int flags = fnctl(s, F_GETFL, 0);
+		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s,F_SETFL,flags | O_NONBLOCK);
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
@@ -486,7 +487,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 	}
 	else {
 		s = socket(AF_INET6, SOCK_DGRAM, 0);
-		int flags = fnctl(s, F_GETFL, 0);
+		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
 		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
 		sockaddr_in6 addr = { 0 };
@@ -669,7 +670,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-		int flags = fnctl(s, F_GETFL, 0);
+		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
@@ -680,7 +681,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 	}
 	else {
 		s = socket(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
-		int flags = fnctl(s, F_GETFL, 0);
+		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
 		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
 		sockaddr_in6 addr = { 0 };
@@ -769,6 +770,7 @@ void orcus_lib_network_close_socket(orcus_state* O, const orcus_int args_in, con
 				close(s->connected_sockets[s->num_connected_sockets]);
 #endif
 			}
+			s->connected_sockets = nullptr;
 		}
 	}
 
@@ -824,7 +826,7 @@ void orcus_lib_network_socket_accept(orcus_state* O, const orcus_int args_in, co
 	if (!max.type || max.data.i > out.data.i) {
 		int news = accept(s->sockethandle, NULL, NULL);
 		if (news != -1) {
-			int flags = fnctl(news, F_GETFL, 0);
+			int flags = fcntl(news, F_GETFL, 0);
 			fcntl(news, F_SETFL, flags | O_NONBLOCK);
 			out.data.i++;
 			s->connected_sockets[s->num_connected_sockets] = news;
@@ -1154,7 +1156,7 @@ void orcus_lib_network_socket_send_to_handle(orcus_state* O, const orcus_int arg
 
 //takes: socket, data. returns: number of bytes that will be sent
 void orcus_lib_network_socket_send_to_connected(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
-	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 3)) { return; }
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 2)) { return; }
 
 
 	orcus_variable msgrvar;
@@ -1820,6 +1822,129 @@ void orcus_lib_network_socket_get_type(orcus_state* O, const orcus_int args_in, 
 	}
 
 	orcus_release_var(&v);
+
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 1);
+}
+
+
+//takes: socket, handle (optional, with TCP). returns: int
+void orcus_lib_network_socket_buffered(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 1, 2)) { return; }
+
+
+	orcus_variable handlevar;
+	handlevar.type = ORCUS_TYPE_NIL;
+	if (args_in >= 2) {
+		orcus_popstack(O, &handlevar);
+		if (handlevar.type && handlevar.type != ORCUS_TYPE_INT) {
+			orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &handlevar, ORCUS_TYPE_INT, 2);
+			orcus_release_var(&handlevar);
+			return;
+		}
+	}
+
+
+	orcus_variable v;
+	orcus_popstack(O, &v);
+	if (v.type != ORCUS_TYPE_SOCKET) {
+		orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &v, ORCUS_TYPE_SOCKET, 1);
+		orcus_release_var(&v);
+		return;
+	}
+
+	orcus_socketwrapper* s = (orcus_socketwrapper*)v.data.p;
+
+
+	orcus_int data_size = 0;
+#ifdef _WIN32
+
+	SOCKET readfrom = s->sockethandle;
+	if (s->sockettype == orcus_net_socket_tcp) {
+		readfrom = INVALID_SOCKET; //so we don't read from a place we shouldn't
+		if (handlevar.type) { //search for specific connection
+			auto n = s->num_connected_sockets;
+			while (n--) {
+				if ((orcus_int)s->connected_sockets[n] == handlevar.data.i) {
+					readfrom = s->connected_sockets[n];
+					break;
+				}
+			}
+		}
+		else { //search for first avalible connection with data in it
+			auto n = s->num_connected_sockets;
+			pollfd pd;
+			pd.events = POLLIN;
+			while (n--) {
+				pd.fd = s->connected_sockets[n];
+				WSAPoll(&pd, 1, 0);
+				if (pd.revents & POLLIN) {
+					readfrom = s->connected_sockets[n];
+					break;
+				}
+			}
+		}
+
+		if (readfrom != INVALID_SOCKET) {
+			u_long neededlen = 0;
+			ioctlsocket(readfrom, FIONREAD, &neededlen);
+			data_size = neededlen;
+		}
+	}
+	else if (s->sockettype == orcus_net_socket_udp) {
+		u_long neededlen = 0;
+		ioctlsocket(readfrom, FIONREAD, &neededlen);
+		data_size = neededlen;
+	}
+
+#else
+	int readfrom = s->sockethandle;
+	if (s->sockettype == orcus_net_socket_tcp) {
+		readfrom = -1; //so we don't read from a place we shouldn't
+		if (handlevar.type) { //search for specific connection
+			auto n = s->num_connected_sockets;
+			while (n--) {
+				if ((orcus_int)s->connected_sockets[n] == handlevar.data.i) {
+					readfrom = s->connected_sockets[n];
+					break;
+				}
+			}
+		}
+		else { //search for first avalible connection with data in it
+			auto n = s->num_connected_sockets;
+			pollfd pd;
+			pd.events = POLLIN;
+			while (n--) {
+				pd.fd = s->connected_sockets[n];
+				poll(&pd, 1, 0);
+				if (pd.revents & POLLIN) {
+					readfrom = s->connected_sockets[n];
+					break;
+				}
+			}
+		}
+
+		if (readfrom != -1) {
+			int neededlen = 0;
+			ioctl(readfrom, FIONREAD, &neededlen);
+			data_size = neededlen;
+		}
+
+	}
+	else if (s->sockettype == orcus_net_socket_udp) {
+		int neededlen = 0;
+		ioctl(readfrom, FIONREAD, &neededlen);
+		data_size = neededlen;
+	}
+#endif
+
+	orcus_release_var(&v);
+
+	if (args_out) {
+		orcus_variable out;
+		out.type = ORCUS_TYPE_INT;
+		out.data.i = data_size;
+		orcus_pushstack(O, &out);
+	}
 
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 1);
 }
