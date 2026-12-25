@@ -236,8 +236,7 @@ void orcus_lib_network_resolve_address(orcus_state* O,const orcus_int args_in, c
 
 				if (workinginfo->ai_family == AF_INET) { //IPV4
 					sockaddr_in* addr = (sockaddr_in*)workinginfo->ai_addr;
-					uint32_t ip = addr->sin_addr.S_un.S_addr;
-					orcus_mstring_addchars(addrstr, (char*)&ip, sizeof(uint32_t));
+					orcus_mstring_addchars(addrstr, (char*)&addr->sin_addr, orcus_size_ipv4_addr);
 				}
 				else { //IPV6
 					sockaddr_in6* addr = (sockaddr_in6*)workinginfo->ai_addr;
@@ -482,7 +481,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(port);
-		addr.sin_addr = inaddr_any;
+		addr.sin_addr = INADDR_ANY;
 		size_addr = sizeof(sockaddr_in);
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
@@ -676,7 +675,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(port);
-		addr.sin_addr = inaddr_any;
+		addr.sin_addr = INADDR_ANY;
 		size_addr = sizeof(sockaddr_in);
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
