@@ -24,6 +24,22 @@
 	<p>Netsock library contents are placed into the global netsock table.<br>
 	the netsock library contains functions and constants used to set up sockets to send and recieve data, as well as other general networking functions.</p>
 
+	<p>
+	Orcus provides both TCP and UDP sockets, both of which are non-blocking with functions.<br>
+	TCP and UDP are very different protocols in operation, and must be chosen according to the needs of your program.<br>
+	
+	<table>
+		<tr> <th></th> <th>TCP</th> <th>UDP</th> </tr>
+		<tr> <td>reliability</td> <td>Data is guaranteed to come in the order it was sent<br>Dropped packets are automatically-resent</td> <td>Data can arrive in any order, or more than once<br>Dropped packets must be manually detected</td> </tr>
+		<tr> <td>data</td> <td>Stream-based.<br>Data is pooled into a continuous stream that is emptied when it is read.<br>streams are per-connection.</td> <td>Message-based<br>Data is sent as individual datagrams that are read as separate calls</td> </tr>
+		<tr> <td>sending</td> <td>Can only send to a connected socket.<br>Only one socket is able to be connected to.</td> <td>Can send data to any other UDP socket.</td> </tr>
+		<tr> <td>receiving</td> <td>Can receive from any socket connected to it<br>Socket connections must first be accepted.</td> <td>Can receive data from any other UDP socket.<br>Can be specified to only accept from a single source.</td> </tr>
+	<table>
+	
+	
+	</p>
+	
+
 	<h2>CONSTANTS</h2>
 	
 	<table>
@@ -225,7 +241,7 @@
 
 
 <div>
-	<h3 class="function"> <span class="type">socket</span>|<span class="type">nil</span>, <span class="type">int</span> create_tcp ( <span class="optional">[<span class="type">int</span> port=0], [<span class="type">bool</span> IPv4=false]</span> )</h3>
+	<h3 class="function"> <span class="type">socket</span>|<span class="type">nil</span>, <span class="type">int</span> create_tcp ( <span class="optional">[<span class="type">int</span> port=0], [<span class="type">bool</span> IPv4=false]</span>  )</h3>
 	<p>
 		attempts to create a new TCP socket with the given port.<br>
 		only the lowest 16 bits of the port parameter are read.<br>
@@ -258,7 +274,7 @@
 
 
 <div>
-	<h3 class="function"> <span class="type">int</span> connect ( <span class="type">socket</span> socket, <span class="type">string</span> address, <span class="type">int</span> port)</h3>
+	<h3 class="function"> <span class="type">int</span> connect ( <span class="type">socket</span> socket, <span class="type">string</span> address, <span class="type">int</span> port )</h3>
 	<p>
 		attempts to initiate connection between two TCP sockets, which is required for them to communicate.<br>
 		if a UDP socket is given, it will ignore all incoming traffic that does not originate from the connected location.<br>
@@ -273,7 +289,10 @@
 		<br>
 		//client side<br>
 		client_socket=netsock.create_tcp()<br>
-		netsock.connect(client_socket,server_address,8766)<br>
+		status=-1<br>
+		while status==-1 do //block the thread until connection status is confirmed<br> 
+			&emsp;&emsp;status=netsock.connect(client_socket,server_address,8766)<br>
+		end<br>
 		<br>
 		//server side<br>
 		netsock.acceptcons(server_socket)<br>
@@ -281,6 +300,23 @@
 </div>
 <br>
 
+
+<div>
+	<h3 class="function"> <span class="type">bool</span> listen ( <span class="type">socket</span> socket )</h3>
+	<p>
+		makes the provided TCP socket become a listening socket. This is needed for sockets that are to receive from multiple sockets (eg, the server side).<br>
+		always fails if a UDP socket is provided, as this operation is useless for a UDP socket, and is not supported in is protocol.<br>
+		returns a boolean if this was successful.<br>
+	</p>
+	
+	<p class="codeblock">
+		server_socket=netsock.create_tcp(1234)<br>
+		netsock.listen(server_socket)<br>
+		<br>
+		netsock.acceptcons(server_socket)<br>
+	</p>
+</div>
+<br>
 
 </body>
 </html>

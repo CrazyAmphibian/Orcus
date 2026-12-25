@@ -436,8 +436,6 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 			port = ntohs(((sockaddr_in6*)addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
 		}
 		
-		
-		listen(s, orcus_max_pending_connections);
 		swrap->open = true;
 		swrap->sockethandle = s;
 		swrap->protocoltype = ipv4 ? orcus_net_protocol_ipv4 : orcus_net_protocol_ipv6;
@@ -509,8 +507,6 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 			port = ntohs(((sockaddr_in6*)addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
 		}
 
-
-		listen(s, udp_backlog_num);
 		swrap->open = true;
 		swrap->sockethandle = s;
 		swrap->protocoltype = ipv4 ? orcus_net_protocol_ipv4 : orcus_net_protocol_ipv6;
@@ -603,7 +599,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 	void* addrptr = nullptr;
 
 	if (ipv4) {
-		s = socket(AF_INET, SOCK_STREAM, 0);
+		s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 		ioctlsocket(s, FIONBIO, &one);
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
@@ -613,7 +609,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
 	else {
-		s = socket(AF_INET6, SOCK_STREAM, 0);
+		s = socket(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
 		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
 		ioctlsocket(s, FIONBIO, &one);
 		sockaddr_in6 addr = { 0 };
@@ -634,8 +630,6 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 			port = ntohs(((sockaddr_in6*)addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
 		}
 
-
-		listen(s, orcus_max_pending_connections);
 		swrap->open = true;
 		swrap->sockethandle = s;
 		swrap->protocoltype = ipv4 ? orcus_net_protocol_ipv4 : orcus_net_protocol_ipv6;
@@ -674,7 +668,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 	void* addrptr = nullptr;
 
 	if (ipv4) {
-		s = socket(AF_INET, SOCK_STREAM, 0);
+		s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 		int flags = fnctl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
 		sockaddr_in addr = { 0 };
@@ -685,7 +679,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
 	else {
-		s = socket(AF_INET6, SOCK_STREAM, 0);
+		s = socket(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
 		int flags = fnctl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
 		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
@@ -707,8 +701,6 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 			port = ntohs(((sockaddr_in6*)addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
 		}
 
-
-		listen(s, orcus_max_pending_connections);
 		swrap->open = true;
 		swrap->sockethandle = s;
 		swrap->protocoltype = ipv4 ? orcus_net_protocol_ipv4 : orcus_net_protocol_ipv6;
@@ -1121,10 +1113,43 @@ void orcus_lib_network_socket_receive(orcus_state* O, const orcus_int args_in, c
 	if (s->sockettype == orcus_net_socket_tcp) {
 		readfrom = INVALID_SOCKET; //so we don't read from a place we shouldn't
 		if (handlevar.type) { //search for specific connection
-
+			auto n = s->num_connected_sockets;
+			while (n--) {
+				if ((orcus_int)s->connected_sockets[n] == handlevar.data.i) {
+					readfrom = s->connected_sockets[n];
+					break;
+				}
+			}
 		}
 		else { //search for first avalible connection with data in it
+			auto n = s->num_connected_sockets;
+			pollfd pd;
+			pd.events = POLLIN;
+			while (n--) {
+				pd.fd = s->connected_sockets[n];
+				WSAPoll(&pd, 1, 0);
+				if (pd.revents & POLLIN ) {
+					readfrom = s->connected_sockets[n];
+					break;
+				}
+			}
+		}
 
+		if (readfrom != INVALID_SOCKET) {
+			u_long neededlen = 0;
+			ioctlsocket(readfrom, FIONREAD, &neededlen);
+
+			data = (char*)malloc(neededlen);
+			if (!data && neededlen > 0) {
+				orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
+				orcus_release_var(&v);
+				return;
+			}
+			data_size = neededlen;
+
+			int charsread = recv(readfrom, data, data_size, 0);
+			data_str = orcus_cstring_promote_to_mstring(data, charsread);
+			readsockettype = orcus_net_socket_tcp;
 		}
 
 	}
@@ -1160,7 +1185,80 @@ void orcus_lib_network_socket_receive(orcus_state* O, const orcus_int args_in, c
 	}
 	
 #else
+	int readfrom = s->sockethandle;
+	if (s->sockettype == orcus_net_socket_tcp) {
+		readfrom = -1; //so we don't read from a place we shouldn't
+		if (handlevar.type) { //search for specific connection
+			auto n = s->num_connected_sockets;
+			while (n--) {
+				if ((orcus_int)s->connected_sockets[n] == handlevar.data.i) {
+					readfrom = s->connected_sockets[n];
+					break;
+				}
+			}
+		}
+		else { //search for first avalible connection with data in it
+			auto n = s->num_connected_sockets;
+			pollfd pd;
+			pd.events = POLLIN;
+			while (n--) {
+				pd.fd = s->connected_sockets[n];
+				poll(&pd, 1, 0);
+				if (pd.revents & POLLIN) {
+					readfrom = s->connected_sockets[n];
+					break;
+				}
+			}
+		}
 
+		if (readfrom != -1) {
+			u_long neededlen = 0;
+			ioctlsocket(readfrom, FIONREAD, &neededlen);
+
+			data = (char*)malloc(neededlen);
+			if (!data && neededlen > 0) {
+				orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
+				orcus_release_var(&v);
+				return;
+			}
+			data_size = neededlen;
+
+			int charsread = recv(readfrom, data, data_size, 0);
+			data_str = orcus_cstring_promote_to_mstring(data, charsread);
+			readsockettype = orcus_net_socket_tcp;
+		}
+
+	}
+	else if (s->sockettype == orcus_net_socket_udp) {
+		u_long neededlen = 0;
+		ioctlsocket(readfrom, FIONREAD, &neededlen);
+
+		data = (char*)malloc(neededlen);
+		if (!data && neededlen > 0) {
+			orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
+			orcus_release_var(&v);
+			return;
+		}
+		data_size = neededlen;
+
+		int charsread = recvfrom(readfrom, data, data_size, 0, (sockaddr*)&addr, &size_addr);
+		if (charsread >= 0) {
+			if (addr.ss_family == AF_INET) {
+				sockaddr_in addr_data = *(sockaddr_in*)&addr;
+				port = ntohs(addr_data.sin_port);
+				address = orcus_cstring_to_mstring((char*)&addr_data.sin_addr, sizeof(uint32_t));
+				readsockettype = s->sockettype;
+			}
+			else if (addr.ss_family == AF_INET6) {
+				sockaddr_in6 addr_data = *(sockaddr_in6*)&addr;
+				port = ntohs(addr_data.sin6_port);
+				address = orcus_cstring_to_mstring((char*)&addr_data.sin6_addr, 16);
+				readsockettype = s->sockettype;
+			}
+			data_str = orcus_cstring_promote_to_mstring(data, charsread);
+		}
+
+	}
 #endif
 
 	orcus_variable out;
@@ -1209,6 +1307,7 @@ void orcus_lib_network_socket_receive(orcus_state* O, const orcus_int args_in, c
 		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 3)) {out.data.i = 0;out.type = ORCUS_TYPE_NIL; orcus_pushstack(O, &out); }
 	}
 
+	orcus_release_var(&v);
 
 
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 3);
@@ -1218,14 +1317,14 @@ void orcus_lib_network_socket_receive(orcus_state* O, const orcus_int args_in, c
 
 
 
-//takes: socket (TCP only), ip, port. returns: bool
+//takes: socket, ip, port. returns: int
 void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
 	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 3)) { return; }
 
 	orcus_variable var_prot;
 	orcus_popstack(O, &var_prot);
-	if (var_prot.type != ORCUS_TYPE_STRING) {
-		orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &var_prot, ORCUS_TYPE_STRING, 3);
+	if (var_prot.type != ORCUS_TYPE_INT) {
+		orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &var_prot, ORCUS_TYPE_INT, 3);
 		orcus_release_var(&var_prot);
 		return;
 	}
@@ -1254,7 +1353,7 @@ void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, c
 	out.type = ORCUS_TYPE_INT;
 	out.data.i = 0;
 
-	sockaddr_storage addr = { 0 };
+	sockaddr* addr = nullptr;
 	int size_addr = sizeof(sockaddr_storage);
 
 #ifdef _WIN32
@@ -1265,34 +1364,36 @@ void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, c
 		data_addr.sin_family = AF_INET;
 		data_addr.sin_port = htons((unsigned short)var_prot.data.i);
 		memcpy(&data_addr.sin_addr, adstr->ptr, orcus_size_ipv4_addr);
-		memcpy(&addr, &data_addr, size_addr);
-	}else if (adstr->size == orcus_size_ipv4_addr) {
+		addr = (sockaddr*)&data_addr;
+	}else if (adstr->size == orcus_size_ipv6_addr) {
 		sockaddr_in6 data_addr = {};
 		size_addr = sizeof(data_addr);
 		data_addr.sin6_family = AF_INET6;
 		data_addr.sin6_port = htons((unsigned short)var_prot.data.i);
 		memcpy(&data_addr.sin6_addr, adstr->ptr, orcus_size_ipv6_addr);
-		memcpy(&addr, &data_addr, size_addr);
+		addr = (sockaddr*)&data_addr;
 	}
 	else {
 		out.data.i = 0;
+		goto noattempt;
 	}
 
-	if (connect(s->sockethandle,(sockaddr*)&addr,size_addr) == -1) {
-		int err=WSAGetLastError();
+	if (addr && connect(s->sockethandle, addr, size_addr) == -1) {
+		int err = WSAGetLastError();
 		if (err == WSAEISCONN) { //already connected
 			out.data.i = 1;
 		}
-		else if (err==WSAEWOULDBLOCK || err == WSAEALREADY) { //pending
+		else if (err == WSAEWOULDBLOCK || err == WSAEALREADY) { //pending
 			out.data.i = -1;
 		}
-		else{ //failed
+		else { //failed
 			out.data.i = 0;
 		}
 	}
-	else {//success
+	else if (addr) {//success
 		out.data.i = 1;
 	}
+	noattempt:
 
 #else
 	if (adstr->size == orcus_size_ipv4_addr) {
@@ -1301,21 +1402,22 @@ void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, c
 		data_addr.sin_family = AF_INET;
 		data_addr.sin_port = htons((unsigned short)var_prot.data.i);
 		memcpy(&data_addr.sin_addr, adstr->ptr, orcus_size_ipv4_addr);
-		memcpy(&addr, &data_addr, size_addr);
+		addr = (sockaddr*)&data_addr;
 	}
-	else if (adstr->size == orcus_size_ipv4_addr) {
+	else if (adstr->size == orcus_size_ipv6_addr) {
 		sockaddr_in6 data_addr = {};
 		size_addr = sizeof(data_addr);
 		data_addr.sin6_family = AF_INET6;
 		data_addr.sin6_port = htons((unsigned short)var_prot.data.i);
 		memcpy(&data_addr.sin6_addr, adstr->ptr, orcus_size_ipv6_addr);
-		memcpy(&addr, &data_addr, size_addr);
+		addr = (sockaddr*)&data_addr;
 	}
 	else {
 		out.data.i = 0;
+		goto noattempt;
 	}
 
-	if (connect(s->sockethandle, (sockaddr*)&addr, size_addr) == -1) {
+	if (connect(s->sockethandle, addr, size_addr) == -1) {
 		if (errno == EISCONN) { //already connected
 			out.data.i = 1;
 		}
@@ -1329,6 +1431,7 @@ void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, c
 	else {//success
 		out.data.i = 1;
 	}
+	noattempt:
 
 #endif
 
@@ -1336,10 +1439,64 @@ void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, c
 		orcus_pushstack(O, &out);
 	}
 
-
+	orcus_release_var(&v);
+	orcus_release_var(&var_prot);
+	orcus_release_var(&var_addr);
 
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 1);
 }
 
 
+void orcus_lib_network_socket_listen(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 1)) { return; }
+
+	orcus_variable v;
+	orcus_popstack(O, &v);
+	if (v.type != ORCUS_TYPE_SOCKET) {
+		orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &v, ORCUS_TYPE_SOCKET, 1);
+		orcus_release_var(&v);
+		return;
+	}
+
+	orcus_socketwrapper* s = (orcus_socketwrapper*)v.data.p;
+
+	orcus_variable out;
+	out.type = ORCUS_TYPE_BOOL;
+	out.data.i = 0;
+
+	if (s->sockettype == orcus_net_socket_tcp) {
+#ifdef _WIN32
+
+		int result = listen(s->sockethandle, orcus_max_pending_connections);
+		if (result == SOCKET_ERROR) {
+			int errcode = WSAGetLastError();
+			if (errcode == WSAEISCONN) { //already listening, so success
+				out.data.i = 1;
+			}
+			else {//error
+				out.data.i = 0;
+			}
+		}
+		else { //success
+			out.data.i = 1;
+		}
+#else
+		int result = listen(s->sockethandle, orcus_max_pending_connections);
+		if (result == -1) { //error
+			out.data.i = 0;
+		}
+		else { //success
+			out.data.i = 1;
+		}
+#endif
+	}
+
+	if (args_out) {
+		orcus_pushstack(O, &out);
+	}
+
+	orcus_release_var(&v);
+
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 1);
+}
 
