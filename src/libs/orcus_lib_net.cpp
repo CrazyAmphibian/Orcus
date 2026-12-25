@@ -481,7 +481,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(port);
-		addr.sin_addr = INADDR_ANY;
+		addr.sin_addr = htonl(INADDR_ANY);
 		size_addr = sizeof(sockaddr_in);
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
@@ -675,7 +675,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(port);
-		addr.sin_addr = INADDR_ANY;
+		addr.sin_addr = htonl(INADDR_ANY);
 		size_addr = sizeof(sockaddr_in);
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
