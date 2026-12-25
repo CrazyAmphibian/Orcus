@@ -2370,11 +2370,19 @@ bool parse_json_chunk(const char* chars, const orcus_int num_chars,orcus_int* ch
 					case '\\':
 					case '/': //why is this an escape????
 					case '\"':
-					case '\n':
-					case '\t':
-					case '\b':
-					case '\f':
 						orcus_mstring_addchars(str, &cur_char, 1);
+						break;
+					case 'n':
+						orcus_mstring_addchars(str, "\n", 1);
+						break;
+					case 't':
+						orcus_mstring_addchars(str, "\t", 1);
+						break;
+					case 'b':
+						orcus_mstring_addchars(str, "\b", 1);
+						break;
+					case 'f':
+						orcus_mstring_addchars(str, "\f", 1);
 						break;
 					case 'u': //oh boy, unicode
 						{

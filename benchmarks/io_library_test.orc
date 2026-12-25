@@ -39,3 +39,75 @@ while n<#sd do
 	end
 	n++
 end
+
+
+
+
+
+json="{
+	'version' : 20,
+	'something' : 'thing',
+	'items' : [
+		{
+			'name' : 'aaa',
+			'var1' : 1.0,
+			'var2' : 2.0,
+			'var3' : 'variable',
+			'var4' : false,
+			'list' : [
+				'a',
+				'b',
+				'c'
+			],
+			'extra' : [
+				{'thing' : 1,'a' : 'a','b' : 'b'},
+				{'thing' : 1,'a' : 'a','b' : 'b'}
+			]
+		},
+		{
+			'name' : 'aab',
+			'var1' : 1.0,
+			'var2' : 2.0,
+			'var3' : 'variable',
+			'var4' : false,
+			'list' : [
+				'a',
+				'b',
+				'c'
+			],
+			'extra' : [
+				{'thing' : 1,'a' : 'a','b' : 'b'},
+				{'thing' : 1,'a' : 'a','b' : 'b'}
+			]
+		},
+		{
+			'name' : 'aac',
+			'var1' : 1.0,
+			'var2' : 2.0,
+			'var3' : 'variable',
+			'var4' : false,
+			'list' : [
+				'a',
+				'b',
+				'c'
+			],
+			'extra' : [
+				{'thing' : 1,'a' : 'a','b' : 'b'},
+				{'thing' : 1,'a' : 'a','b' : 'b'}
+			]
+		}
+	],
+	'test':'\\n, \\u0040, \\uD83D\\uDCA9, \\t'
+}"
+json=string.replace(json,"'","\"") //using single quotes for convenience. replace with double since that's what JSON uses.
+data=io.read_json(json)
+if data then
+	//print(dump(data))
+else
+	print("io.read_json failed test, returned no data")
+	return 1
+end
+
+
+
+
