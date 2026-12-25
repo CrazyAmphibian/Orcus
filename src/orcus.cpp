@@ -787,14 +787,14 @@ void orcus_release_var(orcus_variable* const ORCUS_CPP_restrict var) {
 #ifdef _WIN32
 				if(s->open)closesocket(s->sockethandle);
 #else
-				if (s->open)close(s->sockethandle);
+				if (s->open)pclose(s->sockethandle);
 #endif
 				if (s->connected_sockets) {
 					while (s->num_connected_sockets--) {
 #ifdef _WIN32
 						closesocket(s->connected_sockets[s->num_connected_sockets]);
 #else
-						close(s->connected_sockets[s->num_connected_sockets]);
+						pclose(s->connected_sockets[s->num_connected_sockets]);
 #endif
 					}
 					free(s->connected_sockets);

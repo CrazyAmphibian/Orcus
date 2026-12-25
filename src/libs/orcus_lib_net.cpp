@@ -9,6 +9,7 @@
 #include<errno.h>
 #include<sys/types.h>
 #include<sys/socket.h>
+#include<sys/ioctl.h>
 #include<fcntl.h>
 #include<netdb.h>
 #endif
@@ -758,7 +759,7 @@ void orcus_lib_network_close_socket(orcus_state* O, const orcus_int args_in, con
 #ifdef _WIN32
 		closesocket(s->sockethandle);
 #else
-		close(s->sockethandle);
+		pclose(s->sockethandle);
 #endif
 		s->open = false;
 
@@ -767,7 +768,7 @@ void orcus_lib_network_close_socket(orcus_state* O, const orcus_int args_in, con
 #ifdef _WIN32
 				closesocket(s->connected_sockets[s->num_connected_sockets]);
 #else
-				close(s->connected_sockets[s->num_connected_sockets]);
+				pclose(s->connected_sockets[s->num_connected_sockets]);
 #endif
 			}
 			s->connected_sockets = nullptr;
@@ -926,7 +927,7 @@ void orcus_lib_network_socket_remove_connected(orcus_state* O, const orcus_int a
 #ifdef _WIN32
 			closesocket(s->connected_sockets[n]);
 #else
-			close(s->connected_sockets[n]);
+			pclose(s->connected_sockets[n]);
 #endif
 			s->num_connected_sockets--;
 			s->connected_sockets[n] = s->connected_sockets[s->num_connected_sockets]; //swap with the last valid socket to keep the list continuous. works even if this is the last element
@@ -1015,7 +1016,7 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		sockaddr_in6 d_addr = {};
 		addr_size = sizeof(d_addr);
 		addr = (sockaddr*)&d_addr;
-		memcpy(&(d_addr.sin6_addr.u), ip->ptr, 16);
+		memcpy(&(d_addr.sin6_addr), ip->ptr, 16);
 		d_addr.sin6_port = ntohs(portvar.data.i);
 		d_addr.sin6_family = AF_INET6;
 	}
@@ -1047,7 +1048,7 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		sockaddr_in6 d_addr = {};
 		addr_size = sizeof(d_addr);
 		addr = (sockaddr*)&d_addr;
-		memcpy(&(d_addr.sin6_addr.u), ip->ptr, 16);
+		memcpy(&(d_addr.sin6_addr), ip->ptr, 16);
 		d_addr.sin6_port = ntohs(portvar.data.i);
 	}
 
