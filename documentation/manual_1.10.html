@@ -204,7 +204,7 @@
 		attempts to send the given address and port the provided string, via the socket.<br>
 		returns how many bytes were sent, or 0 on failure<br>
 		should only be used for a UDP socket, as a TCP socket will always fail to send data to a destination other than the one it is connected to.<br>
-		while UDP has a message size limit of 65,507 bytes, it is recommended to stay well under that, as large messages will require fragmentation that reduces reliability and speed, as well as there being various system-dependent buffer limits. it is suggested to keep messages at or under 1,200 bytes for maximum portability and reliability, though you can reasonably go higher.<br>
+		while UDP has a message size limit of 65,507 bytes, it is recommended to stay well under that, as large messages will require fragmentation that reduces reliability and speed, as well as there being various system-dependent buffer limits. it is suggested to keep messages at or under 1,300 bytes for maximum portability and reliability, though you can reasonably go higher.<br>
 	</p>
 	
 	<p class="codeblock">
@@ -214,6 +214,43 @@
 </div>
 <br>
 
+<div>
+	<h3 class="function"> <span class="type">int</span> send_handle ( <span class="type">socket</span> socket, <span class="type">int</span> handle, <span class="type">string</span> message )</h3>
+	<p>
+		attempts to send the given handle the provided string, via the socket.<br>
+		returns how many bytes were sent, or 0 on failure<br>
+		should only be used for a TCP socket, UDP sockets do not store connection handles, as there is no concept of a connection.<br>
+		will always fail if a UDP socket is given, or if the TCP socket is not connected to the handle.<br>
+		TCP technically has no upper limit for how large a single message stream can be, though in practice the 32 integer limit will be hit with a sufficiently large (4GB) message, and sooner still a message will exceed the system's buffers. As such, it is advised to avoid sending large chunks of data at once, as large messages will require fragmentation that reduces reliability and speed, as well as there being various system-dependent buffer limits. it is suggested to keep messages at or under 1,300 bytes for maximum portability and reliability, though you can reasonably go higher.<br>
+	</p>
+	
+	<p class="codeblock">
+		//TCP only: broadcasts message to all clients<br>
+		clients=netsock.getcons(server_socket)<br>
+		iterate(clients,function(i,client_handle)<br>
+			&emsp;&emsp;netsock.send_handle(server_socket,client_handle,"HELLO!")<br>
+		end)<br>
+	</p>
+</div>
+<br>
+
+<div>
+	<h3 class="function"> <span class="type">int</span> send_connected ( <span class="type">socket</span> socket, <span class="type">string</span> message )</h3>
+	<p>
+		attempts to send the provided message to the socket's connection, as set by the connect function.<br>
+		returns how many bytes were sent, or 0 on failure<br>
+		TCP messages have no technical size limit, and UDP messages have a limit of 65,507 bytes. However, it is suggested to keep well below this number, as systems only provide limited resources for sockets to buffer inputs and outputs. it is suggested to keep messages at or under 1,300 bytes for maximum portability and reliability, though you can reasonably go higher.<br>
+	</p>
+	
+	<p class="codeblock">
+		//TCP only: broadcasts message to all clients<br>
+		clients=netsock.getcons(server_socket)<br>
+		iterate(clients,function(i,client_handle)<br>
+			&emsp;&emsp;netsock.send_handle(server_socket,client_handle,"HELLO!")<br>
+		end)<br>
+	</p>
+</div>
+<br>
 
 <div>
 	<h3 class="function"> <span class="type">string</span>|<span class="type">nil</span>, <span class="type">string</span>|<span class="type">int</span>|<span class="type">nil</span>, <span class="type">int</span>|<span class="type">nil</span> receive ( <span class="type">socket</span> socket, <span class="optional">[<span class="type">int</span> handle=any]</span> )</h3>
@@ -314,6 +351,68 @@
 		netsock.listen(server_socket)<br>
 		<br>
 		netsock.acceptcons(server_socket)<br>
+	</p>
+</div>
+<br>
+
+
+<div>
+	<h3 class="function"> <span class="type">string</span>|<span class="type">nil</span>, <span class="type">int</span>|<span class="type">nil</span> handle_address ( <span class="type">socket</span> socket, <span class="type">int</span> handle )</h3>
+	<p>
+		takes a connection handle to a TCP socket and returns the address and port<br>
+		returns nil on failure<br>
+		will fail if given a UDP socket, or if the socket does not have the connection handle.<br>
+	</p>
+	
+	<p class="codeblock">
+		
+		clients=netsock.getcons(server_socket)<br>
+		iterate(clients,function(i,client_handle)<br>
+			&emsp;&emsp;port,ip=netsock.handle_address(server_socket)<br>
+			&emsp;&emsp;//look at every connection's port/ip<br>
+		end)<br>
+	</p>
+</div>
+<br>
+
+
+<div>
+	<h3 class="function"> <span class="type">bool</span> isopen ( <span class="type">socket</span> socket )</h3>
+	<p>
+		returns if a socket is open.<br>
+	</p>
+	
+	<p class="codeblock">
+		netsock.isopen(socket)//true<br>
+		netsock.close(socket)<br>
+		netsock.isopen(socket)//false<br>
+	</p>
+</div>
+<br>
+
+
+<div>
+	<h3 class="function"> <span class="type">int</span> gettype ( <span class="type">socket</span> socket )</h3>
+	<p>
+		returns the type of a socket's protocol<br>
+	</p>
+	
+	<p class="codeblock">
+		socket=netsock.create_udp()<br>
+		netsock.gettype(socket) //returns netsock.SOCKET_UDP<br>
+	</p>
+</div>
+<br>
+
+<div>
+	<h3 class="function"> <span class="type">int</span> getprotocol ( <span class="type">socket</span> socket )</h3>
+	<p>
+		returns the socket's network protocol<br>
+	</p>
+	
+	<p class="codeblock">
+		socket=netsock.create_udp()<br>
+		netsock.getprotocol(socket) //returns netsock.PROTOCOL_IPV6<br>
 	</p>
 </div>
 <br>
