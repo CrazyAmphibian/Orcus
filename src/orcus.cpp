@@ -2079,6 +2079,9 @@ static void __attribute__((constructor)) dynamic_lib_load() {
 	orcus_register_library((void*)&orcus_net_protocol_none, "PROTOCOL_NONE", "netsock", ORCUS_TYPE_INT);
 	orcus_register_library((void*)&orcus_net_protocol_ipv4, "PROTOCOL_IPV4", "netsock", ORCUS_TYPE_INT);
 	orcus_register_library((void*)&orcus_net_protocol_ipv6, "PROTOCOL_IPV6", "netsock", ORCUS_TYPE_INT);
+	orcus_register_library((void*)&orcus_size_ipv4_addr, "SIZE_ADDRESS_IPV4", "netsock", ORCUS_TYPE_INT);
+	orcus_register_library((void*)&orcus_size_ipv6_addr, "SIZE_ADDRESS_IPV6", "netsock", ORCUS_TYPE_INT);
+	orcus_register_library((void*)&orcus_max_connections, "TCP_MAX_CONNECTIONS", "netsock", ORCUS_TYPE_INT);
 #endif
 
 #ifdef _WIN32
