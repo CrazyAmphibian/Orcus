@@ -2294,6 +2294,7 @@ bool can_read_and_advance_string(const char* chars, const orcus_int num_chars, o
 }
 
 void skip_whitespace(const char* chars, const orcus_int num_chars, orcus_int* char_offset) {
+	if ((num_chars - (*char_offset)) < 1)return;
 	char c = chars[*char_offset];
 	while (c) {
 		if (c == ' ' || c == '\t' || c == '\r' || c == '\n') {
