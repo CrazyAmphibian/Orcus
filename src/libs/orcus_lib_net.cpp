@@ -404,7 +404,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 	u_long one = 1;
 	SOCKET s;
 	size_t size_addr = 0;
-	void* addrptr=nullptr;
+	sockaddr_storage addrptr = {0};
 
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
@@ -417,7 +417,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		addr.sin_port = htons(port);
 		addr.sin_addr = in4addr_any;
 		size_addr = sizeof(sockaddr_in);
-		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+		*((sockaddr_in*)&addrptr) = addr;
 	}
 	else {
 		s = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
@@ -431,17 +431,17 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		addr.sin6_port = htons(port);
 		addr.sin6_addr = in6addr_any;
 		size_addr = sizeof(sockaddr_in6);
-		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+		*((sockaddr_in6*)&addrptr) = addr;
 	}
 
-	if (s!=INVALID_SOCKET && bind(s, (sockaddr*)addrptr, size_addr) == 0) {
+	if (s!=INVALID_SOCKET && bind(s, (sockaddr*)&addrptr, size_addr) == 0) {
 		int len = size_addr;
-		getsockname(s, (sockaddr*)addrptr, &len);
+		getsockname(s, (sockaddr*)&addrptr, &len);
 		if (ipv4) {
-			port = ntohs( ((sockaddr_in*)addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
+			port = ntohs( ((sockaddr_in*)&addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
 		}
 		else {
-			port = ntohs(((sockaddr_in6*)addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
+			port = ntohs(((sockaddr_in6*)&addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
 		}
 		
 		swrap->open = true;
@@ -499,12 +499,12 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		addr.sin_port = htons(port);
 		addr.sin_addr.s_addr = INADDR_ANY;
 		size_addr = sizeof(sockaddr_in);
-		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+		*((sockaddr_in*)&addrptr) = addr;
 	}
 	else {
 		s = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
 #ifdef ORCUS_DEBUG
-		printf("IPv6 UDP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
+		if (s == -1)printf("IPv6 UDP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
 #endif
 		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
@@ -514,17 +514,17 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		addr.sin6_port = htons(port);
 		addr.sin6_addr = in6addr_any;
 		size_addr = sizeof(sockaddr_in6);
-		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+		*((sockaddr_in6*)&addrptr) = addr;
 	}
 
-	if (s != -1 && bind(s, (sockaddr*)addrptr, size_addr) == 0) {
+	if (s != -1 && bind(s, (sockaddr*)&addrptr, size_addr) == 0) {
 		int len = size_addr;
-		getsockname(s, (sockaddr*)addrptr, &len);
+		getsockname(s, (sockaddr*)&addrptr, &len);
 		if (ipv4) {
-			port = ntohs(((sockaddr_in*)addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
+			port = ntohs(((sockaddr_in*)&addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
 		}
 		else {
-			port = ntohs(((sockaddr_in6*)addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
+			port = ntohs(((sockaddr_in6*)&addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
 		}
 
 		swrap->open = true;
@@ -623,7 +623,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 	u_long one = 1;
 	SOCKET s;
 	size_t size_addr = 0;
-	void* addrptr = nullptr;
+	sockaddr_storage addrptr = {0};
 
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -636,7 +636,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		addr.sin_port = htons(port);
 		addr.sin_addr = in4addr_any;
 		size_addr = sizeof(sockaddr_in);
-		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+		*((sockaddr_in*)&addrptr) = addr;
 	}
 	else {
 		s = socket(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
@@ -650,17 +650,17 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		addr.sin6_port = htons(port);
 		addr.sin6_addr = in6addr_any;
 		size_addr = sizeof(sockaddr_in6);
-		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+		*((sockaddr_in6*)&addrptr) = addr;
 	}
 
-	if (s != INVALID_SOCKET && bind(s, (sockaddr*)addrptr, size_addr) == 0) {
+	if (s != INVALID_SOCKET && bind(s, (sockaddr*)&addrptr, size_addr) == 0) {
 		int len = size_addr;
-		getsockname(s, (sockaddr*)addrptr, &len);
+		getsockname(s, (sockaddr*)&addrptr, &len);
 		if (ipv4) {
-			port = ntohs(((sockaddr_in*)addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
+			port = ntohs(((sockaddr_in*)&addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
 		}
 		else {
-			port = ntohs(((sockaddr_in6*)addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
+			port = ntohs(((sockaddr_in6*)&addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
 		}
 
 		swrap->open = true;
@@ -718,7 +718,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		addr.sin_port = htons(port);
 		addr.sin_addr.s_addr = INADDR_ANY;
 		size_addr = sizeof(sockaddr_in);
-		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+		*((sockaddr_in*)&addrptr) = addr;
 	}
 	else {
 		s = socket(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
@@ -733,17 +733,17 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		addr.sin6_port = htons(port);
 		addr.sin6_addr = in6addr_any;
 		size_addr = sizeof(sockaddr_in6);
-		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
+		*((sockaddr_in6*)&addrptr) = addr;
 	}
 
-	if (s != -1 && bind(s, (sockaddr*)addrptr, size_addr) == 0) {
+	if (s != -1 && bind(s, (sockaddr*)&addrptr, size_addr) == 0) {
 		int len = size_addr;
-		getsockname(s, (sockaddr*)addrptr, &len);
+		getsockname(s, (sockaddr*)&addrptr, &len);
 		if (ipv4) {
-			port = ntohs(((sockaddr_in*)addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
+			port = ntohs(((sockaddr_in*)&addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
 		}
 		else {
-			port = ntohs(((sockaddr_in6*)addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
+			port = ntohs(((sockaddr_in6*)&addrptr)->sin6_port); //retrieve port it was assigned to, to catch port 0 (auto)
 		}
 
 		swrap->open = true;
