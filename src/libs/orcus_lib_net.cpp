@@ -399,12 +399,12 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 	memset(swrap, 0, sizeof(orcus_socketwrapper));
 	swrap->sockettype = orcus_net_socket_udp;
 
-#ifdef _WIN32
-	char zero = 0;
+	size_t size_addr = 0;
+	sockaddr_storage addrptr = { 0 };
+	int zero = 0;
+#ifdef _WIN32	
 	u_long one = 1;
 	SOCKET s;
-	size_t size_addr = 0;
-	sockaddr_storage addrptr = {0};
 
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
@@ -424,7 +424,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 #ifdef ORCUS_DEBUG
 		if (s == INVALID_SOCKET)printf("IPv6 UDP socket failed to be created, code %i (%s)\n", WSAGetLastError(), strerror(WSAGetLastError()));
 #endif
-		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
+		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, (char*)&zero, sizeof(zero));
 		ioctlsocket(s, FIONBIO, &one);
 		sockaddr_in6 addr = { 0 };
 		addr.sin6_family = AF_INET6;
@@ -482,10 +482,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 	}
 	
 #else
-	char zero = 0;
 	int s;
-	size_t size_addr = 0;
-	void* addrptr = nullptr;
 
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
@@ -618,12 +615,13 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		return;
 	}
 
+	size_t size_addr = 0;
+	sockaddr_storage addrptr = { 0 };
+	int zero = 0;
 #ifdef _WIN32
-	char zero = 0;
 	u_long one = 1;
 	SOCKET s;
-	size_t size_addr = 0;
-	sockaddr_storage addrptr = {0};
+	
 
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -643,7 +641,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 #ifdef ORCUS_DEBUG
 		if (s == INVALID_SOCKET)printf("IPv6 TCP socket failed to be created, code %i (%s)\n", WSAGetLastError(), strerror(WSAGetLastError()));
 #endif
-		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
+		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, (char*)&zero, sizeof(zero));
 		ioctlsocket(s, FIONBIO, &one);
 		sockaddr_in6 addr = { 0 };
 		addr.sin6_family = AF_INET6;
@@ -701,10 +699,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 	}
 
 #else
-	char zero = 0;
 	int s;
-	size_t size_addr = 0;
-	void* addrptr = nullptr;
 
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
