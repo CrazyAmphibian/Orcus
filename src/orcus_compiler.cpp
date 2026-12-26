@@ -3024,11 +3024,8 @@ void orcus_compile_mstring(orcus_string* str, orcus_variable* out, bool remove_d
 		if (!ts)return;
 		memcpy(ts, etok->chars, etok->num_chars);
 		ts[etok->num_chars]='\0';
-#ifdef ORCUS_64BIT
-		snprintf(pbuf, 510, "line %lli col %lli at \"%s\": ",etok->line_num,etok->line_col,ts);
-#else
-		snprintf(pbuf, 510, "line %i col %i at \"%s\": ", etok->line_num, etok->line_col,ts);
-#endif
+		snprintf(pbuf, 510, "line %zi col %zi at \"%s\": ",etok->line_num,etok->line_col,ts);
+
 		const char* reason;
 
 		switch (func.errorcode) {	

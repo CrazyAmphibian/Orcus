@@ -214,7 +214,7 @@ void orcus_lib_io_read(orcus_state* const ORCUS_CPP_restrict M, const orcus_int 
 				return;
 			}
 			rewind(F);
-			fseek(F, offset_var.data.i, SEEK_SET);
+			fseek(F, (long)offset_var.data.i, SEEK_SET);
 			size_t num_r=fread(s, sizeof(char), len, F);
 			orcus_string* str = (orcus_string*)malloc(sizeof(orcus_string));
 			if (!str) {
@@ -309,7 +309,7 @@ void orcus_lib_io_write(orcus_state* const ORCUS_CPP_restrict M, const orcus_int
 	out.data.i = 0;
 	if (fw->modeflags&ORCUS_FILEFLAG_WRITE) {
 		if (offset_var.type) {
-			fseek(fw->file, offset_var.data.i, SEEK_SET);
+			fseek(fw->file, (long)offset_var.data.i, SEEK_SET);
 		}
 		else {
 			fseek(fw->file, 0, SEEK_END);
@@ -1105,28 +1105,28 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 				if (!check_chars_preallocation(chars, num_chars, chars_allocated, 3))return false;
 				(*chars)[*num_chars] = SERIALIZED_INT16;
 				(*num_chars)++;
-				short data = var->data.i;
+				short data = (short)var->data.i;
 				return serial_write_var_16(&data, chars, num_chars, chars_allocated);
 			}
 			else if (var->data.i <= USHRT_MAX && var->data.i >= 0) {
 				if (!check_chars_preallocation(chars, num_chars, chars_allocated, 3))return false;
 				(*chars)[*num_chars] = SERIALIZED_INT16UNSIGNED;
 				(*num_chars)++;
-				unsigned short data = var->data.u;
+				unsigned short data = (unsigned short)var->data.u;
 				return serial_write_var_16(&data, chars, num_chars, chars_allocated);
 			}
 			else if (var->data.i<= INT_MAX && var->data.i >= INT_MIN) {
 				if (!check_chars_preallocation(chars, num_chars, chars_allocated, 5))return false;
 				(*chars)[*num_chars] = SERIALIZED_INT32;
 				(*num_chars)++;
-				int data = var->data.i;
+				int data = (int)var->data.i;
 				return serial_write_var_32(&data, chars, num_chars, chars_allocated);
 			}
 			else if (var->data.i <= UINT_MAX && var->data.i >= 0) {
 				if (!check_chars_preallocation(chars, num_chars, chars_allocated, 5))return false;
 				(*chars)[*num_chars] = SERIALIZED_INT32UNSIGNED;
 				(*num_chars)++;
-				unsigned int data = var->data.u;
+				unsigned int data = (unsigned int)var->data.u;
 				return serial_write_var_32(&data, chars, num_chars, chars_allocated);
 			}
 			else {
@@ -1190,7 +1190,7 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 				if (!check_chars_preallocation(chars, num_chars, chars_allocated, str->size + 3))return false;
 				(*chars)[*num_chars] = SERIALIZED_STRING_SIZE16;
 				(*num_chars)++;
-				unsigned short data = str->size;
+				unsigned short data = (unsigned short)str->size;
 				serial_write_var_16(&data, chars, num_chars, chars_allocated);
 				memcpy(*chars + *num_chars, str->ptr, str->size);
 				(*num_chars) += str->size;
@@ -1200,7 +1200,7 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 				if (!check_chars_preallocation(chars, num_chars, chars_allocated, str->size + 5))return false;
 				(*chars)[*num_chars] = SERIALIZED_STRING_SIZE32;
 				(*num_chars)++;
-				unsigned int data = str->size;
+				unsigned int data = (unsigned int)str->size;
 				serial_write_var_32(&data, chars, num_chars, chars_allocated);
 				memcpy(*chars + *num_chars, str->ptr, str->size);
 				(*num_chars) += str->size;
@@ -1239,13 +1239,13 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 			else if (num_elements <= USHRT_MAX) {
 				(*chars)[*num_chars] = SERIALIZED_ARRAY_SIZE16;
 				(*num_chars)++;
-				unsigned short data = num_elements;
+				unsigned short data = (unsigned short)num_elements;
 				if (!serial_write_var_16(&data, chars, num_chars, chars_allocated))return false;
 			}
 			else if (num_elements <= UINT_MAX) {
 				(*chars)[*num_chars] = SERIALIZED_ARRAY_SIZE32;
 				(*num_chars)++;
-				unsigned int data = num_elements;
+				unsigned int data = (unsigned int)num_elements;
 				if (!serial_write_var_32(&data, chars, num_chars, chars_allocated))return false;
 			}
 			else {
@@ -1299,24 +1299,24 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 										if (!check_chars_preallocation(chars, num_chars, chars_allocated, 9))return false;
 										n--;
 										if (n <= UCHAR_MAX) {
-											unsigned char d = n;
+											unsigned char d = (unsigned char)n;
 											(*chars)[*num_chars] = SERIALIZED_READ_FWD_REF8;
 											(*num_chars)++;
 											(*chars)[*num_chars] = d;
 											(*num_chars)++;
 										}else if (n <= USHRT_MAX) {
-											unsigned short d = n;
+											unsigned short d = (unsigned short)n;
 											(*chars)[*num_chars] = SERIALIZED_READ_FWD_REF16;
 											(*num_chars)++;
 											if (!serial_write_var_16(&d, chars, num_chars, chars_allocated))return false;
 										}else if (n <= UINT_MAX) {
-											unsigned int d = n;
+											unsigned int d = (unsigned int)n;
 											(*chars)[*num_chars] = SERIALIZED_READ_FWD_REF32;
 											(*num_chars)++;
 											if (!serial_write_var_32(&d, chars, num_chars, chars_allocated))return false;
 										}
 										else {
-											uint64_t d = n;
+											uint64_t d = (uint64_t)n;
 											(*chars)[*num_chars] = SERIALIZED_READ_FWD_REF64;
 											(*num_chars)++;
 											if (!serial_write_var_64(&d, chars, num_chars, chars_allocated))return false;
@@ -1373,13 +1373,13 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 				else if (num_elements <= USHRT_MAX) {
 					(*chars)[*num_chars] = SERIALIZED_TABLE_SIZE16;
 					(*num_chars)++;
-					unsigned short data = num_elements;
+					unsigned short data = (unsigned short)num_elements;
 					if (!serial_write_var_16(&data, chars, num_chars, chars_allocated))return false;
 				}
 				else if (num_elements <= UINT_MAX) {
 					(*chars)[*num_chars] = SERIALIZED_TABLE_SIZE32;
 					(*num_chars)++;
-					unsigned int data = num_elements;
+					unsigned int data = (unsigned int)num_elements;
 					if (!serial_write_var_32(&data, chars, num_chars, chars_allocated))return false;
 				}
 				else {
@@ -1398,26 +1398,26 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 									if (!check_chars_preallocation(chars, num_chars, chars_allocated, 9))return false;
 									n--;
 									if (n <= UCHAR_MAX) {
-										unsigned char d = n;
+										unsigned char d = (unsigned char)n;
 										(*chars)[*num_chars] = SERIALIZED_READ_FWD_REF8;
 										(*num_chars)++;
 										(*chars)[*num_chars] = d;
 										(*num_chars)++;
 									}
 									else if (n <= USHRT_MAX) {
-										unsigned short d = n;
+										unsigned short d = (unsigned short)n;
 										(*chars)[*num_chars] = SERIALIZED_READ_FWD_REF16;
 										(*num_chars)++;
 										if (!serial_write_var_16(&d, chars, num_chars, chars_allocated))return false;
 									}
 									else if (n <= UINT_MAX) {
-										unsigned int d = n;
+										unsigned int d = (unsigned int)n;
 										(*chars)[*num_chars] = SERIALIZED_READ_FWD_REF32;
 										(*num_chars)++;
 										if (!serial_write_var_32(&d, chars, num_chars, chars_allocated))return false;
 									}
 									else {
-										uint64_t d = n;
+										uint64_t d = (uint64_t)n;
 										(*chars)[*num_chars] = SERIALIZED_READ_FWD_REF64;
 										(*num_chars)++;
 										if (!serial_write_var_64(&d, chars, num_chars, chars_allocated))return false;
@@ -1437,26 +1437,26 @@ bool orcus_serialize_variable(const orcus_variable* var, unsigned char** chars,o
 									if (!check_chars_preallocation(chars, num_chars, chars_allocated, 9))return false;
 									n--;
 									if (n <= UCHAR_MAX) {
-										unsigned char d = n;
+										unsigned char d = (unsigned char)n;
 										(*chars)[*num_chars] = SERIALIZED_READ_FWD_REF8;
 										(*num_chars)++;
 										(*chars)[*num_chars] = d;
 										(*num_chars)++;
 									}
 									else if (n <= USHRT_MAX) {
-										unsigned short d = n;
+										unsigned short d = (unsigned short)n;
 										(*chars)[*num_chars] = SERIALIZED_READ_FWD_REF16;
 										(*num_chars)++;
 										if (!serial_write_var_16(&d, chars, num_chars, chars_allocated))return false;
 									}
 									else if (n <= UINT_MAX) {
-										unsigned int d = n;
+										unsigned int d = (unsigned int)n;
 										(*chars)[*num_chars] = SERIALIZED_READ_FWD_REF32;
 										(*num_chars)++;
 										if (!serial_write_var_32(&d, chars, num_chars, chars_allocated))return false;
 									}
 									else {
-										uint64_t d = n;
+										uint64_t d = (uint64_t)n;
 										(*chars)[*num_chars] = SERIALIZED_READ_FWD_REF64;
 										(*num_chars)++;
 										if (!serial_write_var_64(&d, chars, num_chars, chars_allocated))return false;
@@ -2111,7 +2111,7 @@ void orcus_lib_io_executabledirectory(orcus_state* const ORCUS_CPP_restrict M, c
 			buffer[len] = '\0';
 		}
 #endif
-		for (int ptr = strlen(buffer); ptr >= 0; ptr--) { //remove the executable itself from the path.
+		for (int ptr = (int)strlen(buffer); ptr >= 0; ptr--) { //remove the executable itself from the path.
 			if (buffer[ptr] == '/' || buffer[ptr] == '\\') {
 				buffer[ptr] = '\0';
 				break;
@@ -2675,9 +2675,9 @@ bool parse_json_chunk(const char* chars, const orcus_int num_chars,orcus_int* ch
 		finalize_number:
 		if (decimal_set || notation_set) {//float
 			var_out->type = ORCUS_TYPE_FLOAT;
-			var_out->data.f = n_i * (negative ? -1 : 1);
-			var_out->data.f += n_d * pow(10,-decimal_digits);
-			var_out->data.f *= pow(10, notation_negative ? -n_e : n_e);
+			var_out->data.f = (orcus_float)n_i * (negative ? -1 : 1);
+			var_out->data.f += (orcus_float)n_d * pow(10.0,-(orcus_float)decimal_digits);
+			var_out->data.f *= pow(10.0, notation_negative ? -(orcus_float)n_e : (orcus_float)n_e);
 		}
 		else { //int
 			var_out->type = ORCUS_TYPE_INT;

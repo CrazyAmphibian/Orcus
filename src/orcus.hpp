@@ -70,7 +70,7 @@ union orcus_rawdata { //to represent stored binary data of almost any type.
 
 struct orcus_variable {
 	orcus_type type = 0;
-	orcus_rawdata data;
+	orcus_rawdata data = {0};
 };
 
 
@@ -305,10 +305,10 @@ struct orcus_socketwrapper {
 
 	unsigned short num_connected_sockets = 0;
 #ifdef _WIN32
-	SOCKET sockethandle = NULL;
+	SOCKET sockethandle = INVALID_SOCKET;
 	SOCKET* connected_sockets = nullptr;
 #else
-	int sockethandle = NULL;
+	int sockethandle = -1;
 	int* connected_sockets = nullptr;
 #endif
 };
