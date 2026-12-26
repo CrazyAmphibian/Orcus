@@ -1042,9 +1042,10 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 	out.type = ORCUS_TYPE_INT;
 	out.data.i = 0;
 
-#ifdef _WIN32
-	sockaddr* addr=nullptr;
+	sockaddr_storage addr = {0};
 	int addr_size = 0;
+
+#ifdef _WIN32
 	int size_sent;
 
 	if (s->protocoltype == orcus_net_protocol_ipv4) { //ipv4
@@ -1053,10 +1054,10 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		}
 		sockaddr_in d_addr = {};
 		addr_size = sizeof(d_addr);
-		addr = (sockaddr*)&d_addr;
 		memcpy( &(d_addr.sin_addr) , ip->ptr, 4);
-		d_addr.sin_port = ntohs(portvar.data.i);
+		d_addr.sin_port = htons(portvar.data.i);
 		d_addr.sin_family = AF_INET;
+		*((sockaddr_in*)&addr) = d_addr;
 	}
 	else { //ipv6
 		if (ip->size != 16) { //invalid IP check
@@ -1064,20 +1065,21 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		}
 		sockaddr_in6 d_addr = {};
 		addr_size = sizeof(d_addr);
-		addr = (sockaddr*)&d_addr;
 		memcpy(&(d_addr.sin6_addr), ip->ptr, 16);
-		d_addr.sin6_port = ntohs(portvar.data.i);
+		d_addr.sin6_port = htons(portvar.data.i);
 		d_addr.sin6_family = AF_INET6;
+		*((sockaddr_in6*)&addr) = d_addr;
 	}
 
-	size_sent = sendto(s->sockethandle,msg->ptr ,msg->size,0, addr,addr_size);
+	size_sent = sendto(s->sockethandle,msg->ptr ,msg->size,0, (sockaddr*)&addr,addr_size);
 	if (size_sent == SOCKET_ERROR) {//error
 		size_sent = 0;
+#ifdef ORCUS_DEBUG
+		printf("socket failed to send to address, code %i (%s)\n", WSAGetLastError(), strerror(WSAGetLastError()));
+#endif
 	}
 	out.data.i = size_sent;
 #else
-	sockaddr* addr = nullptr;
-	int addr_size = 0;
 	size_t size_sent;
 
 	if (s->protocoltype == orcus_net_protocol_ipv4) { //ipv4
@@ -1086,9 +1088,9 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		}
 		sockaddr_in d_addr = {};
 		addr_size = sizeof(d_addr);
-		addr = (sockaddr*)&d_addr;
 		memcpy(&(d_addr.sin_addr), ip->ptr, 4);
-		d_addr.sin_port = ntohs(portvar.data.i);
+		d_addr.sin_port = htons(portvar.data.i);
+		*((sockaddr_in*)&addr) = d_addr;
 	}
 	else { //ipv6
 		if (ip->size != 16) { //invalid IP check
@@ -1096,13 +1098,16 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		}
 		sockaddr_in6 d_addr = {};
 		addr_size = sizeof(d_addr);
-		addr = (sockaddr*)&d_addr;
 		memcpy(&(d_addr.sin6_addr), ip->ptr, 16);
-		d_addr.sin6_port = ntohs(portvar.data.i);
+		d_addr.sin6_port = htons(portvar.data.i);
+		*((sockaddr_in6*)&addr) = d_addr;
 	}
 
-	size_sent = sendto(s->sockethandle, msg->ptr, msg->size, 0, addr, addr_size);
-	if (size_sent<0) {//error
+	size_sent = sendto(s->sockethandle, msg->ptr, msg->size, 0, (sockaddr*)&addr, addr_size);
+	if (size_sent==-1) {//error
+#ifdef ORCUS_DEBUG
+		printf("socket to send to address, code %i (%s)\n", errno, strerror(errno));
+#endif
 		size_sent = 0;
 	}
 	out.data.i = size_sent;
@@ -1183,12 +1188,13 @@ void orcus_lib_network_socket_send_to_handle(orcus_state* O, const orcus_int arg
 	while (n--) {
 		if (s->connected_sockets[n] == handlevar.data.i) {
 			size_sent = send(s->connected_sockets[n], msg->ptr, msg->size, 0);
-			if (size_sent <0) {//error
+			if (size_sent==-1) {//error
 				size_sent = 0;
 			}
 			break;
 		}
 	}
+
 	out.data.i = size_sent;
 #endif
 
@@ -1247,7 +1253,7 @@ void orcus_lib_network_socket_send_to_connected(orcus_state* O, const orcus_int 
 	size_t size_sent = 0;
 
 	size_sent = send(s->sockethandle, msg->ptr, msg->size, 0);
-	if (size_sent <0) {//error
+	if (size_sent==-1) {//error
 		size_sent = 0;
 	}
 
