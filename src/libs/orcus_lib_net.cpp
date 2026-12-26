@@ -1553,8 +1553,8 @@ void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, c
 	out.type = ORCUS_TYPE_INT;
 	out.data.i = 0;
 
-	sockaddr* addr = nullptr;
-	int size_addr = sizeof(sockaddr_storage);
+	sockaddr_storage addr = {0};
+	int size_addr = 0;
 
 #ifdef _WIN32
 	
@@ -1564,21 +1564,21 @@ void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, c
 		data_addr.sin_family = AF_INET;
 		data_addr.sin_port = htons((unsigned short)var_prot.data.i);
 		memcpy(&data_addr.sin_addr, adstr->ptr, orcus_size_ipv4_addr);
-		addr = (sockaddr*)&data_addr;
+		*(sockaddr_in*)&addr = data_addr;
 	}else if (adstr->size == orcus_size_ipv6_addr) {
 		sockaddr_in6 data_addr = {};
 		size_addr = sizeof(data_addr);
 		data_addr.sin6_family = AF_INET6;
 		data_addr.sin6_port = htons((unsigned short)var_prot.data.i);
 		memcpy(&data_addr.sin6_addr, adstr->ptr, orcus_size_ipv6_addr);
-		addr = (sockaddr*)&data_addr;
+		*(sockaddr_in6*)&addr = data_addr;
 	}
 	else {
 		out.data.i = 0;
 		goto noattempt;
 	}
 
-	if (addr && connect(s->sockethandle, addr, size_addr) == -1) {
+	if (size_addr && connect(s->sockethandle, (sockaddr*)&addr, size_addr) == -1) {
 		int err = WSAGetLastError();
 		if (err == WSAEISCONN) { //already connected
 			out.data.i = 1;
@@ -1590,7 +1590,7 @@ void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, c
 			out.data.i = 0;
 		}
 	}
-	else if (addr) {//success
+	else if (size_addr) {//success
 		out.data.i = 1;
 	}
 	noattempt:
@@ -1602,7 +1602,7 @@ void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, c
 		data_addr.sin_family = AF_INET;
 		data_addr.sin_port = htons((unsigned short)var_prot.data.i);
 		memcpy(&data_addr.sin_addr, adstr->ptr, orcus_size_ipv4_addr);
-		addr = (sockaddr*)&data_addr;
+		*(sockaddr_in*)&addr = data_addr;
 	}
 	else if (adstr->size == orcus_size_ipv6_addr) {
 		sockaddr_in6 data_addr = {};
@@ -1610,14 +1610,14 @@ void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, c
 		data_addr.sin6_family = AF_INET6;
 		data_addr.sin6_port = htons((unsigned short)var_prot.data.i);
 		memcpy(&data_addr.sin6_addr, adstr->ptr, orcus_size_ipv6_addr);
-		addr = (sockaddr*)&data_addr;
+		*(sockaddr_in6*)&addr = data_addr;
 	}
 	else {
 		out.data.i = 0;
 		goto noattempt;
 	}
 
-	if (connect(s->sockethandle, addr, size_addr) == -1) {
+	if (size_addr && connect(s->sockethandle, (sockaddr*)&addr, size_addr) == -1) {
 		if (errno == EISCONN) { //already connected
 			out.data.i = 1;
 		}
@@ -1628,7 +1628,7 @@ void orcus_lib_network_socket_connect(orcus_state* O, const orcus_int args_in, c
 			out.data.i = 0;
 		}
 	}
-	else {//success
+	else if(size_addr){//success
 		out.data.i = 1;
 	}
 	noattempt:
