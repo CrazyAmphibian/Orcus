@@ -406,7 +406,10 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 	void* addrptr=nullptr;
 
 	if (ipv4) {
-		s = socket(AF_INET, SOCK_DGRAM, 0);
+		s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+#ifdef ORCUS_DEBUG
+		if (s == INVALID_SOCKET)printf("IPv4 UDP socket failed to be created, code %i (%s)\n", WSAGetLastError(),strerror(WSAGetLastError()));
+#endif
 		ioctlsocket(s, FIONBIO, &one);
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
@@ -416,7 +419,10 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
 	else {
-		s = socket(AF_INET6, SOCK_DGRAM, 0);
+		s = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
+#ifdef ORCUS_DEBUG
+		if (s == INVALID_SOCKET)printf("IPv6 UDP socket failed to be created, code %i (%s)\n", WSAGetLastError(), strerror(WSAGetLastError()));
+#endif
 		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
 		ioctlsocket(s, FIONBIO, &one);
 		sockaddr_in6 addr = { 0 };
@@ -427,7 +433,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
 
-	if (bind(s, (sockaddr*)addrptr, size_addr) == 0) {
+	if (s!=INVALID_SOCKET && bind(s, (sockaddr*)addrptr, size_addr) == 0) {
 		int len = size_addr;
 		getsockname(s, (sockaddr*)addrptr, &len);
 		if (ipv4) {
@@ -475,7 +481,10 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 	void* addrptr = nullptr;
 
 	if (ipv4) {
-		s = socket(AF_INET, SOCK_DGRAM, 0);
+		s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+#ifdef ORCUS_DEBUG
+		if (s == -1)printf("IPv4 UDP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
+#endif
 		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s,F_SETFL,flags | O_NONBLOCK);
 		sockaddr_in addr = { 0 };
@@ -486,7 +495,10 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
 	else {
-		s = socket(AF_INET6, SOCK_DGRAM, 0);
+		s = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
+#ifdef ORCUS_DEBUG
+		if (s == -1)printf("IPv6 UDP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
+#endif
 		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
 		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
@@ -498,7 +510,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
 
-	if (bind(s, (sockaddr*)addrptr, size_addr) == 0) {
+	if (s != -1 && bind(s, (sockaddr*)addrptr, size_addr) == 0) {
 		int len = size_addr;
 		getsockname(s, (sockaddr*)addrptr, &len);
 		if (ipv4) {
@@ -601,6 +613,9 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+#ifdef ORCUS_DEBUG
+		if (s == INVALID_SOCKET)printf("IPv4 TCP socket failed to be created, code %i (%s)\n", WSAGetLastError(), strerror(WSAGetLastError()));
+#endif
 		ioctlsocket(s, FIONBIO, &one);
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
@@ -611,6 +626,9 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 	}
 	else {
 		s = socket(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
+#ifdef ORCUS_DEBUG
+		if (s == INVALID_SOCKET)printf("IPv6 TCP socket failed to be created, code %i (%s)\n", WSAGetLastError(), strerror(WSAGetLastError()));
+#endif
 		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
 		ioctlsocket(s, FIONBIO, &one);
 		sockaddr_in6 addr = { 0 };
@@ -621,7 +639,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
 
-	if (bind(s, (sockaddr*)addrptr, size_addr) == 0) {
+	if (s != INVALID_SOCKET && bind(s, (sockaddr*)addrptr, size_addr) == 0) {
 		int len = size_addr;
 		getsockname(s, (sockaddr*)addrptr, &len);
 		if (ipv4) {
@@ -670,6 +688,9 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+#ifdef ORCUS_DEBUG
+		if (s == INVALID_SOCKET)printf("IPv4 TCP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
+#endif
 		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
 		sockaddr_in addr = { 0 };
@@ -681,6 +702,9 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 	}
 	else {
 		s = socket(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
+#ifdef ORCUS_DEBUG
+		if (s == INVALID_SOCKET)printf("IPv6 TCP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
+#endif
 		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
 		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
@@ -692,7 +716,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		addrptr = &addr; //this SHOULD be alive in the stack until it is used immediately later, right?
 	}
 
-	if (bind(s, (sockaddr*)addrptr, size_addr) == 0) {
+	if (s != -1 && bind(s, (sockaddr*)addrptr, size_addr) == 0) {
 		int len = size_addr;
 		getsockname(s, (sockaddr*)addrptr, &len);
 		if (ipv4) {
