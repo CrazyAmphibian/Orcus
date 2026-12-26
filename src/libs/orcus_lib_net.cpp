@@ -1085,6 +1085,7 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		addr_size = sizeof(d_addr);
 		memcpy(&(d_addr.sin_addr), ip->ptr, 4);
 		d_addr.sin_port = htons(portvar.data.i);
+		d_addr.sin_family = AF_INET;
 		*((sockaddr_in*)&addr) = d_addr;
 	}
 	else { //ipv6
@@ -1095,6 +1096,7 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		addr_size = sizeof(d_addr);
 		memcpy(&(d_addr.sin6_addr), ip->ptr, 16);
 		d_addr.sin6_port = htons(portvar.data.i);
+		d_addr.sin6_family = AF_INET6;
 		*((sockaddr_in6*)&addr) = d_addr;
 	}
 
