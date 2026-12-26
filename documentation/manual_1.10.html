@@ -443,5 +443,123 @@
 
 
 
+
+<hr>
+<p>
+	<h3>full lifecycle socket examples</h3>
+	<p>
+		since sockets and networking are complicated, here's some examples to help show which functions you should be using for what.<br>
+		these examples do not show every detail, and for brevity skip a lot of error handling and make some handwaves.<br>
+		therefore, it will be up to you to decide on exact implementation, and how it works for your needs.<br>
+	</p>
+
+	<h4>UDP - peer to peer connection</h4>
+	<p class="codeblock">
+		//creation & initialization<br>
+		peer1,port1=netsock.create_udp()<br>
+		peer2,port2=netsock.create_udp()<br>
+		address_peer_1=? //assume each peer knows the other's addresses.<br>
+		address_peer_2=?<br>
+		<br>
+		//regular socket running. assume the second peer also does this.<br>
+		loop:<br>
+		while true do<br>
+			&emsp;&emsp;data,ip,port=netsock.receive(peer1)<br>
+			&emsp;&emsp;if !!data then break end<br>
+			&emsp;&emsp;process_packet(data,ip,port)//example function that does work on your data<br>
+		end<br>
+		netsock.send_address(peer1,address_peer_2,port2,"USEFUL DATA OF SOME KIND")<br>
+		goto loop<br>
+		<br>
+		//cleanup<br>
+		netsock.close(peer1)<br>
+		netsock.close(peer2)<br>
+	</p>
+
+	<h4>UDP - client-server connection</h4>
+	<p class="codeblock">
+		//creation & initialization<br>
+		socket_server,port_server=netsock.create_udp()<br>
+		socket_client,port_client=netsock.create_udp()<br>
+		address_server=? //assume each peer knows the other's addresses.<br>
+		address_client=?<br>
+		netsock.connect(socket_client,address_server,port_server)<br>
+		<br>
+		//server-side loop<br>
+		server_loop:<br>
+		while true do<br>
+			&emsp;&emsp;data,ip,port=netsock.receive(socket_server)<br>
+			&emsp;&emsp;if !!data then break end<br>
+			&emsp;&emsp;process_packet(data,ip,port)//example function that does work on your data<br>
+			&emsp;&emsp;netsock.send_address(socket_server,ip,port,"I GOT YOUR DATA, THANKS") //example: acknowledgment to the client<br>
+		end<br>
+		goto server_loop<br>
+		<br>
+		//client-side loop<br>
+		client_loop:<br>
+		while true do<br>
+			&emsp;&emsp;data=netsock.receive(socket_client)<br>
+			&emsp;&emsp;if !!data then break end<br>
+			&emsp;&emsp;process_packet(data)//the ip and port fields aren't needed because we are connected to a specific socket (the server)<br>
+			&emsp;&emsp;netsock.send_connected(socket_server,"THANK YOU, SERVER FOR THE DATA.") //example: acknowledgment to the server<br>
+		end<br>
+		goto client_loop<br>
+		<br>
+		
+		
+		
+		//cleanup<br>
+		netsock.close(socket_server)<br>
+		netsock.close(socket_client)<br>
+	</p>
+
+
+	<h4>TCP - client-server connection</h4>
+	<p class="codeblock">
+		//creation & initialization<br>
+		socket_server,port_server=netsock.create_tcp()<br>
+		socket_client,port_client=netsock.create_tcp()<br>
+		address_server=? //assume each peer knows the other's addresses.<br>
+		address_client=?<br>
+		netsock.listen(socket_server)<br>
+		netsock.connect(socket_client,address_server,port_server)<br>
+		<br>
+		//server-side loop<br>
+		client_data={} //buffers for the streams.<br>
+		server_loop:<br>
+		netsock.accept(socket_server)<br>
+		iterate(netsock.getcons(socket_server),function(i,handle)<br>
+			&emsp;&emsp;stream=netsock.receive(socket_server,handle)<br>
+			&emsp;&emsp;if !!stream then return end<br>
+			&emsp;&emsp;client_data[handle]..=stream<br>
+			<br>
+			&emsp;&emsp;stuff_happened=process_stream(handle)//function that separates the steam into useful data, using whatever format suits your needs<br>
+			&emsp;&emsp;if stuff_happened then<br>
+			&emsp;&emsp;&emsp;&emsp;netsock.send_handle(socket_server,handle,"GOOD STUFF, MAN")<br>
+			&emsp;&emsp;end<br>
+		end)<br>
+		goto server_loop<br>
+		<br>
+		//client-side loop<br>
+		from_server_data=""
+		client_loop:<br>
+		netsock.send_connected(client_socket,"length=22:HAVE SOME DATA, SERVER") //for example, encoding message separators as a length header in plaintext<br>
+		data=netsock.receive(client_socket)<br>
+		if data then<br>
+			&emsp;&emsp;from_server_data..=data<br>
+			&emsp;&emsp;process_data()<br>
+		end<br>
+		goto client_loop<br>
+		<br>
+		
+		
+		
+		//cleanup<br>
+		netsock.close(socket_server)<br>
+		netsock.close(socket_client)<br>
+	</p>
+</p>
+
+
 </body>
 </html>
