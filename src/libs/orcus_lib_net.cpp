@@ -13,6 +13,7 @@
 #include<fcntl.h>
 #include<netdb.h>
 #include<poll.h>
+#include<unistd.h>
 #endif
 #include <malloc.h>
 #include <string.h>
@@ -782,7 +783,7 @@ void orcus_lib_network_close_socket(orcus_state* O, const orcus_int args_in, con
 #ifdef _WIN32
 		closesocket(s->sockethandle);
 #else
-		pclose(s->sockethandle);
+		close(s->sockethandle);
 #endif
 		s->open = false;
 
@@ -791,7 +792,7 @@ void orcus_lib_network_close_socket(orcus_state* O, const orcus_int args_in, con
 #ifdef _WIN32
 				closesocket(s->connected_sockets[s->num_connected_sockets]);
 #else
-				pclose(s->connected_sockets[s->num_connected_sockets]);
+				close(s->connected_sockets[s->num_connected_sockets]);
 #endif
 			}
 			s->connected_sockets = nullptr;
