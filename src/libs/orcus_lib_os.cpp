@@ -96,7 +96,7 @@ void orcus_lib_os_execute(orcus_state* const ORCUS_CPP_restrict M, const orcus_i
 
 	orcus_release_var(&cvar);
 	cvar.type = ORCUS_TYPE_STRING;
-	cvar.data.p= orcus_cstring_const_to_mstring(out_c, size_c);
+	cvar.data.p= orcus_cstring_promote_to_mstring(out_c, size_c);
 	orcus_pushstack(M, &cvar);
 
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out, 1);
