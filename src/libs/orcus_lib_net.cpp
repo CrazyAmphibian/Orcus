@@ -545,9 +545,9 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 	}
 	else {
 
-		if (s != INVALID_SOCKET) { 
+		if (s != -1) { 
 #ifdef ORCUS_DEBUG
-			if (s == INVALID_SOCKET)printf("UDP socket failed to bind, code %i (%s)\n", errno, strerror(errno));
+			printf("UDP socket failed to bind, code %i (%s)\n", errno, strerror(errno));
 #endif
 			close(s); 
 		}
@@ -709,7 +709,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 	if (ipv4) {
 		s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 #ifdef ORCUS_DEBUG
-		if (s == INVALID_SOCKET)printf("IPv4 TCP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
+		if (s == -1)printf("IPv4 TCP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
 #endif
 		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
@@ -723,7 +723,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 	else {
 		s = socket(AF_INET6, SOCK_STREAM, IPPROTO_TCP);
 #ifdef ORCUS_DEBUG
-		if (s == INVALID_SOCKET)printf("IPv6 TCP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
+		if (s == -1)printf("IPv6 TCP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
 #endif
 		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
