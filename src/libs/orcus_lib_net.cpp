@@ -461,6 +461,12 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		
 	}
 	else {
+		if (s != INVALID_SOCKET) {
+#ifdef ORCUS_DEBUG
+			printf("UDP socket failed to bind, code %i (%s)\n", WSAGetLastError(), strerror(WSAGetLastError()));
+#endif
+			closesocket(s);
+		}
 		free(swrap);
 		orcus_variable out;
 		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
@@ -498,7 +504,7 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 	else {
 		s = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
 #ifdef ORCUS_DEBUG
-		if (s == -1)printf("IPv6 UDP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
+		printf("IPv6 UDP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
 #endif
 		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
@@ -538,6 +544,13 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 
 	}
 	else {
+
+		if (s != INVALID_SOCKET) { 
+#ifdef ORCUS_DEBUG
+			if (s == INVALID_SOCKET)printf("UDP socket failed to bind, code %i (%s)\n", errno, strerror(errno));
+#endif
+			close(s); 
+		}
 		free(swrap);
 		orcus_variable out;
 		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
@@ -667,6 +680,12 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 
 	}
 	else {
+		if (s != INVALID_SOCKET) {
+#ifdef ORCUS_DEBUG
+			printf("TCP socket failed to bind, code %i (%s)\n", WSAGetLastError(), strerror(WSAGetLastError()));
+#endif
+			closesocket(s);
+		}
 		free(swrap);
 		orcus_variable out;
 		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
@@ -744,6 +763,12 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 
 	}
 	else {
+		if (s != -1) {
+#ifdef ORCUS_DEBUG
+			printf("TCP socket failed to bind, code %i (%s)\n", errno, strerror(errno));
+#endif
+			close(s);
+		}
 		free(swrap);
 		orcus_variable out;
 		if (ORCUS_CFUNCTION_SHOULD_EMIT_OUTPUT_ARG(args_out, 1)) {
