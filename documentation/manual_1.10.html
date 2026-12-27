@@ -292,6 +292,7 @@
 		no socket is created if no output args are requested.<br>
 		<br>
 		IPV6 connections are configured to also accept IPv4 requests, however compatibility depends on network hardware and your system.<br>
+		Nagel's algorithm is disabled. This means there is no added latency from implicit stream pooling, but does mean you must be mindful of batching your traffic to not oversaturate the connection. In practice this should only impact very small packets of information.<br>
 		can buffer up to 32 pending connections at once<br>
 		can hold 256 concurrent connections<br>
 		<br>

@@ -618,8 +618,9 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 	size_t size_addr = 0;
 	sockaddr_storage addrptr = { 0 };
 	int zero = 0;
+	int one = 1;
 #ifdef _WIN32
-	u_long one = 1;
+	u_long one_ul = 1;
 	SOCKET s;
 	
 
@@ -628,7 +629,8 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 #ifdef ORCUS_DEBUG
 		if (s == INVALID_SOCKET)printf("IPv4 TCP socket failed to be created, code %i (%s)\n", WSAGetLastError(), strerror(WSAGetLastError()));
 #endif
-		ioctlsocket(s, FIONBIO, &one);
+		setsockopt(s, IPPROTO_TCP, TCP_NODELAY, (char*)&one, sizeof(one));
+		ioctlsocket(s, FIONBIO, &one_ul);
 		sockaddr_in addr = { 0 };
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(port);
@@ -642,7 +644,8 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		if (s == INVALID_SOCKET)printf("IPv6 TCP socket failed to be created, code %i (%s)\n", WSAGetLastError(), strerror(WSAGetLastError()));
 #endif
 		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, (char*)&zero, sizeof(zero));
-		ioctlsocket(s, FIONBIO, &one);
+		setsockopt(s, IPPROTO_TCP, TCP_NODELAY, (char*)&one, sizeof(one));
+		ioctlsocket(s, FIONBIO, &one_ul);
 		sockaddr_in6 addr = { 0 };
 		addr.sin6_family = AF_INET6;
 		addr.sin6_port = htons(port);
@@ -706,6 +709,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 #ifdef ORCUS_DEBUG
 		if (s == -1)printf("IPv4 TCP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
 #endif
+		setsockopt(s, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
 		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
 		sockaddr_in addr = { 0 };
@@ -720,6 +724,7 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 #ifdef ORCUS_DEBUG
 		if (s == -1)printf("IPv6 TCP socket failed to be created, code %i (%s)\n", errno, strerror(errno));
 #endif
+		setsockopt(s, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
 		int flags = fcntl(s, F_GETFL, 0);
 		fcntl(s, F_SETFL, flags | O_NONBLOCK);
 		setsockopt(s, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(zero));
@@ -851,15 +856,17 @@ void orcus_lib_network_socket_accept(orcus_state* O, const orcus_int args_in, co
 	orcus_variable out;
 	out.data.i = 0;
 	out.type = ORCUS_TYPE_INT;
+	int one = 1;
 	orcus_socketwrapper* s = (orcus_socketwrapper*)v.data.p;
 	if (s->open && s->sockettype==orcus_net_socket_tcp && s->num_connected_sockets<orcus_max_connections) {
 #ifdef _WIN32
-		u_long one = 1;
+		u_long one_ul = 1;
 		read_additional_connection:
 		if (!max.type || max.data.i>out.data.i) {
 			SOCKET news = accept(s->sockethandle, NULL, NULL);
 			if (news != INVALID_SOCKET) {
-				ioctlsocket(news, FIONBIO, &one);
+				setsockopt(news, IPPROTO_TCP, TCP_NODELAY, (char*)&one, sizeof(one));
+				ioctlsocket(news, FIONBIO, &one_ul);
 				out.data.i++;
 				s->connected_sockets[s->num_connected_sockets] = news;
 				s->num_connected_sockets++;
@@ -871,6 +878,7 @@ void orcus_lib_network_socket_accept(orcus_state* O, const orcus_int args_in, co
 	if (!max.type || max.data.i > out.data.i) {
 		int news = accept(s->sockethandle, NULL, NULL);
 		if (news != -1) {
+			setsockopt(news, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
 			int flags = fcntl(news, F_GETFL, 0);
 			fcntl(news, F_SETFL, flags | O_NONBLOCK);
 			out.data.i++;
