@@ -831,7 +831,7 @@ void orcus_lib_network_close_socket(orcus_state* O, const orcus_int args_in, con
 
 //takes: socket
 void orcus_lib_network_socket_accept(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
-	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 1,2)) { return; }
+	if (ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_INPUT_ARGS(O, args_in, 1, 2)) { return; }
 
 	orcus_variable max;
 	if (args_in > 1) {
@@ -853,37 +853,67 @@ void orcus_lib_network_socket_accept(orcus_state* O, const orcus_int args_in, co
 		return;
 	}
 
-	orcus_variable out;
-	out.data.i = 0;
-	out.type = ORCUS_TYPE_INT;
+	orcus_array* narr = nullptr;
+	if (args_out) {
+		narr = orcus_newarray();
+		if (!narr) {
+			orcus_release_var(&v);
+			orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
+			return;
+		}
+	}
 	int one = 1;
+
+	orcus_int n = 0;
 	orcus_socketwrapper* s = (orcus_socketwrapper*)v.data.p;
-	if (s->open && s->sockettype==orcus_net_socket_tcp && s->num_connected_sockets<orcus_max_connections) {
+	if (s->open && s->sockettype == orcus_net_socket_tcp && s->num_connected_sockets < orcus_max_connections) {
 #ifdef _WIN32
 		u_long one_ul = 1;
-		read_additional_connection:
-		if (!max.type || max.data.i>out.data.i) {
+	read_additional_connection:
+		if (!max.type || max.data.i > n) {
 			SOCKET news = accept(s->sockethandle, NULL, NULL);
 			if (news != INVALID_SOCKET) {
 				setsockopt(news, IPPROTO_TCP, TCP_NODELAY, (char*)&one, sizeof(one));
 				ioctlsocket(news, FIONBIO, &one_ul);
-				out.data.i++;
 				s->connected_sockets[s->num_connected_sockets] = news;
 				s->num_connected_sockets++;
+				if (narr) {
+					orcus_variable v;
+					v.type = ORCUS_TYPE_INT;
+					v.data.i = (orcus_int)news;
+					if (!orcus_setarray(narr, &v, n)) {
+						orcus_release_var(&v);
+						orcus_destroyarray(narr);
+						orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
+						return;
+					}
+				}
+				n++;
 				if (s->num_connected_sockets < orcus_max_connections)goto read_additional_connection;
 			}
 		}
 #else
 	read_additional_connection:
-	if (!max.type || max.data.i > out.data.i) {
+	if (!max.type || max.data.i > n) {
 		int news = accept(s->sockethandle, NULL, NULL);
 		if (news != -1) {
 			setsockopt(news, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
 			int flags = fcntl(news, F_GETFL, 0);
 			fcntl(news, F_SETFL, flags | O_NONBLOCK);
-			out.data.i++;
 			s->connected_sockets[s->num_connected_sockets] = news;
 			s->num_connected_sockets++;
+			if (narr) {
+				orcus_variable v;
+				v.type = ORCUS_TYPE_INT;
+				v.data.i = (orcus_int)news;
+				if (!orcus_setarray(narr, &v, n)) {
+					orcus_release_var(&v);
+					orcus_destroyarray(narr);
+					orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
+					return;
+				}
+			}
+			n++;
 			if (s->num_connected_sockets < orcus_max_connections)goto read_additional_connection;
 		}
 	}
@@ -891,7 +921,13 @@ void orcus_lib_network_socket_accept(orcus_state* O, const orcus_int args_in, co
 
 	}
 	orcus_release_var(&v);
-	if(args_out)orcus_pushstack(O, &out);
+
+	if (args_out) {
+		orcus_variable out;
+		out.data.p = narr;
+		out.type = ORCUS_TYPE_ARRAY;
+		orcus_pushstack(O, &out);
+	}
 
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 1);
 }

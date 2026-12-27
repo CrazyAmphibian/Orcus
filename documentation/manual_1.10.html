@@ -150,18 +150,21 @@
 
 
 <div>
-	<h3 class="function"> <span class="type">int</span> acceptcons ( <span class="type">socket</span> socket, <span class="optional">[<span class="type">int</span> num_to_accept=all]</span> )</h3>
+	<h3 class="function"> <span class="type">array</span> acceptcons ( <span class="type">socket</span> socket, <span class="optional">[<span class="type">int</span> num_to_accept=all]</span> )</h3>
 	<p>
 		accepts pending incoming connections.<br>
 		for UDP, this is not needed to send and receive data from other sockets, and has no effect on the network, and it should be ignored.<br>
 		for TCP, this is required to send and receive data from other sockets.<br>
 		optional second arg can be used to limit the number of connections processed. if set, the number accepted will not exceed the provided int, but may be less if issues are encountered.<br>
-		returns the number of socket connections that were accepted.<br>
-		returns 0 on failure<br>
+		returns integer handles for all accepted connections in an array<br>
+		returns an empty array on failure<br>
 	</p>
 	
 	<p class="codeblock">
-		netsock.acceptcons(socket)
+		cons=netsock.acceptcons(socket)<br>
+		iterate(cons,function(i,handle)<br>
+			&emsp;&emsp;netsock.send_handle(socket, handle, "WELCOME!")<br>
+		end)<br>
 	</p>
 </div>
 <br>
