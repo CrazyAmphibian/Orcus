@@ -14,6 +14,8 @@
 #include<netdb.h>
 #include<poll.h>
 #include<unistd.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
 #endif
 #include <malloc.h>
 #include <string.h>
