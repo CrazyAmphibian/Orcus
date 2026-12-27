@@ -548,7 +548,7 @@
 		goto server_loop<br>
 		<br>
 		//client-side loop<br>
-		from_server_data=""
+		from_server_data=""<br>
 		client_loop:<br>
 		netsock.send_connected(client_socket,"length=22:HAVE SOME DATA, SERVER") //for example, encoding message separators as a length header in plaintext<br>
 		data=netsock.receive(client_socket)<br>
