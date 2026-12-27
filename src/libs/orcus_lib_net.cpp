@@ -367,6 +367,64 @@ void orcus_lib_network_addr_tostring(orcus_state* O, const orcus_int args_in, co
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 1);
 }
 
+void orcus_lib_network_addr_fromstring(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {
+	orcus_variable var_str;
+	orcus_popstack(O, &var_str);
+	if (var_str.type != ORCUS_TYPE_STRING) {
+		orcus_raise_error_firstargpointeronly(O, ORCUS_ERROR_WRONG_TYPE_VARIABLEPROVIDED, &var_str, ORCUS_TYPE_STRING, 1);
+		orcus_release_var(&var_str);
+		return;
+	}
+	orcus_string* in_str = (orcus_string*)var_str.data.p;
+
+	if (!args_out) {
+		orcus_release_var(&var_str);
+		return;
+	}
+
+	char* cstr = orcus_mstring_to_cstring(in_str);
+	if (!cstr) {
+		orcus_release_var(&var_str);
+		orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
+		return;
+	}
+	orcus_release_var(&var_str);
+
+	char buffer[orcus_size_ipv6_addr] = {'\0'};
+
+	int len = 0;
+	if (inet_pton(AF_INET, cstr, buffer)== 1) { //IPv4
+		len = orcus_size_ipv4_addr;
+	}else if(inet_pton(AF_INET6, cstr, buffer) == 1) {//IPv6
+		len = orcus_size_ipv6_addr;
+	}
+	else {
+		len = 0;
+	}
+
+	free(cstr);
+
+	if (len > 0) {
+		orcus_string* nstr = orcus_cstring_to_mstring(buffer, len);
+		if (!nstr) {
+			orcus_raise_error(O, ORCUS_ERROR_ALLOCATION);
+			return;
+		}
+		orcus_variable out;
+		out.type = ORCUS_TYPE_STRING;
+		out.data.p = nstr;
+		orcus_pushstack(O, &out);
+	}
+	else {
+		orcus_variable out;
+		out.type = ORCUS_TYPE_NIL;
+		out.data.i = 0;
+		orcus_pushstack(O, &out);
+	}
+
+	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(O, args_out, 1);
+}
+
 
 //takes: port (optional) returns: socket object, opened port 
 void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const orcus_int args_out) {

@@ -98,6 +98,23 @@
 </div>
 <br>
 
+<div>
+	<h3 class="function"> <span class="type">string</span>|<span class="type">nil</span> stringtoaddress ( <span class="type">string</span> ip_str )</h3>
+	<p>
+		returns a usable binary address string from the input string of a human-readable address.<br>
+		does not perform any domain resolution.<br>
+		supports both IPv4 and IPv6 addresses<br>
+		returns nil on failiure.<br>
+	</p>
+	
+	<p class="codeblock">
+		netsock.stringtoaddress("localhost") //nil. use netsock.addresslookup instead.<br>
+		netsock.stringtoaddress("16.32.64.128") // returns a string length SIZE_ADDRESS_IPV4<br>
+		netsock.stringtoaddress("1234:5678:9ABC:DEF0:1234:5678:9ABC:DEF0") // returns a string length SIZE_ADDRESS_IPV6<br>
+		netsock.stringtoaddress("::FFFF:16.32.64.128") // returns a string length SIZE_ADDRESS_IPV6<br>
+	</p>
+</div>
+<br>
 
 <div>
 	<h3 class="function"> <span class="type">void</span> close ( <span class="type">socket</span> socket )</h3>
