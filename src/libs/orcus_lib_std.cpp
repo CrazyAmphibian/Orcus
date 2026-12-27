@@ -296,10 +296,10 @@ void orcus_lib_std_restricted_call(orcus_state* const ORCUS_CPP_restrict M, cons
 	orcus_state* oldmaster = iso_M->masterstate;
 	orcus_state* oldparent = iso_M->parentstate;
 
-	iso_M->parentstate = nullptr; //keeping parentstate means error propigation
+	iso_M->stop_error_propigation = true;
 	if (tab.type) {
-		iso_M->masterstate = iso_M;
-
+		iso_M->masterstate = iso_M; //set master to self, to prevent reading globals
+		iso_M->parentstate = nullptr; //set parent to null, to prevent ascending variable scope.
 		iso_M->enviroment = (orcus_table*)tab.data.p;
 	}
 	for (orcus_int i = 0; i < args_in - 2; i++) {
@@ -356,6 +356,7 @@ void orcus_lib_std_restricted_call(orcus_state* const ORCUS_CPP_restrict M, cons
 	iso_M->bytecode = oldfunc;
 	iso_M->masterstate = oldmaster;
 	iso_M->parentstate = oldparent;
+	iso_M->stop_error_propigation = false;
 
 	orcus_clearstate(iso_M);
 

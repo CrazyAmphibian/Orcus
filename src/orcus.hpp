@@ -279,6 +279,7 @@ struct orcus_state {
 
 	orcus_table* enviroment = nullptr;
 
+	bool stop_error_propigation = false; //makes it so that errors will not be sent past this state.
 };
 
 typedef void (*orcus_cfunc) (orcus_state* const ORCUS_CPP_restrict M, const orcus_int args_in, const orcus_int args_out);

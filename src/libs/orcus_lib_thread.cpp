@@ -152,6 +152,7 @@ void orcus_lib_thread_new(orcus_state* const ORCUS_CPP_restrict M, const orcus_i
 	else {
 		//printf("making with parent\n");
 		t->state = orcus_newstate(M);
+		t->state->stop_error_propigation = true;
 		t->customenv = false;
 	}
 	
