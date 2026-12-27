@@ -1,6 +1,8 @@
 
 localhost_ipv6="\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\1"
 
+//UDP socket testing
+
 udp_socket1,udp_port1=netsock.create_udp()
 
 if !!udp_socket1 then
@@ -15,7 +17,7 @@ if !!udp_socket2 then
 	return 1
 end
 
-
+//test send_address and receive (UDP)
 n=netsock.send_address(udp_socket2,localhost_ipv6,udp_port1,"TESTING")
 if n!=7 then
 	print("failed to send data. expected 7 bytes sent, sent "..n)
@@ -37,8 +39,39 @@ if p!=udp_port2 then
 	return 1
 end
 
+//test receive_bytes (UDP)
+n=netsock.send_address(udp_socket2,localhost_ipv6,udp_port1,"TEST")
+if n!=4 then
+	print("failed to send second data. expected 4 bytes sent, sent "..n)
+	return 1
+end
+
+m,ip,p=netsock.receive_bytes(udp_socket1,2)
+
+if !!m then
+	print("second message was not received by first socket")
+	return 1
+end
+if m!="TE" then
+	print("second message does not match sent data")
+	return 1
+end
+if p!=udp_port2 then
+	print("second message originated from wrong port")
+	return 1
+end
+//since UDP, the datagram should have been removed.
+m=netsock.receive_bytes(udp_socket1,2)
+
+if m then
+	print("second receive_bytes call should return nil. returned "..m)
+	return 1
+end
+
 netsock.close(udp_socket1)
 netsock.close(udp_socket2)
+
+//TCP socket testing
 
 print("UDP socket test completed successfully")
 
@@ -87,6 +120,7 @@ if !!n then
 	return 1
 end
 
+//test send_connected, buffered, and receive (TCP)
 n=netsock.send_connected(tcp_socket_cl,"HELLO")
 if n!=5 then
 	print("client did not send the correct number of bytes")
@@ -101,10 +135,36 @@ while (netsock.buffered(tcp_socket_sv)<1) do
 	end
 end
 
-
 msg=netsock.receive(tcp_socket_sv)
 if msg!="HELLO" then
 	print("server received invalid message")
+	return 1
+end
+
+//test receive_bytes (TCP)
+n=netsock.send_connected(tcp_socket_cl,"HELLO")
+if n!=5 then
+	print("client did not send the correct number of bytes")
+	return 1
+end
+
+local st=os.clock()+1.0 //give 1 second to receive the msg
+while (netsock.buffered(tcp_socket_sv)<1) do
+	if st<os.clock() then
+		print("server failed to receive message after 1 second.")
+		return 1
+	end
+end
+
+msg=netsock.receive_bytes(tcp_socket_sv,2)
+if msg!="HE" then
+	print("server received invalid second message, first read")
+	return 1
+end
+
+msg=netsock.receive_bytes(tcp_socket_sv,3)
+if msg!="LLO" then
+	print("server received invalid second message, second read")
 	return 1
 end
 
