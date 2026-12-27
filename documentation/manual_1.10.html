@@ -282,6 +282,29 @@
 <br>
 
 
+<div>
+	<h3 class="function"> <span class="type">string</span>|<span class="type">nil</span>, <span class="type">string</span>|<span class="type">int</span>|<span class="type">nil</span>, <span class="type">int</span>|<span class="type">nil</span> receive_bytes ( <span class="type">socket</span> socket, <span class="type">int</span> num_bytes, <span class="optional">[<span class="type">int</span> handle=any]</span> )</h3>
+	<p>
+		attempts to read incoming data from the provided socket.<br>
+		the size of the returned string will be at most num_bytes. If there is not enough data, then the actual size will be less.<br>
+		if no args out are requested, the data is instead discarded.<br>
+		returns nil if there is no data, or if an error occurred.<br>
+		if a handle is provided, that specific handle will be looked at only, otherwise, the first available connection with data will be used instead, even if it does not haven enough data to fill the requested num_bytes variable. if the socket does not contain the handle, then no data will be read. specifying an explicit handle is recommended to prevent underreading from a handle that received data in the middle of a buffer size check and calling receive.<br> 
+		<br>
+		if a UDP socket is given, returns data from the first message in the buffer. the entire message is discarded, no matter how few bytes were read. Returns a string of the message, as well as the IP and port. it is not recommended to use UDP sockets with this function.<br>
+		if a TCP socket is given, the stream will read then remove however many bytes were requested. Reading from a stream will reduce its size. Also returns the handle read as an int, in addition to the string data.<br>
+	</p>
+	
+	<p class="codeblock">
+		//for UDP, loop will read then process all buffered datagrams<br>
+		if netsock.buffered(socket,handle)>30 then //using netsock.buffered in conjunction with this function is recommended, as it means you can guarantee you will read a specific number of bytes.<br>
+			&emsp;&emsp;data=netsock.receive_bytes (socket,30,handle)<br>
+			&emsp;&emsp;process_data(data,handle)<br>
+		end<br>
+	</p>
+</div>
+<br>
+
 
 <div>
 	<h3 class="function"> <span class="type">socket</span>|<span class="type">nil</span>, <span class="type">int</span> create_tcp ( <span class="optional">[<span class="type">int</span> port=0], [<span class="type">bool</span> IPv4=false]</span>  )</h3>
