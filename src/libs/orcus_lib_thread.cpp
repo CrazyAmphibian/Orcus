@@ -446,8 +446,12 @@ void orcus_lib_thread_break(orcus_state* const ORCUS_CPP_restrict M, const orcus
 
 	orcus_threadholder* t = (orcus_threadholder*)in.data.p;
 	if (!t->finished) {
-		t->state->errorcode = ORCUS_ERROR_EXECUTION_ABORT;
-		t->state->programcounter = t->state->bytecode->numberofinstructions;
+		orcus_state* s = t->state;
+		while (s) {
+			s->errorcode = ORCUS_ERROR_EXECUTION_ABORT;
+			s->programcounter = t->state->bytecode->numberofinstructions;
+			s=s->childstate; //propigate errors downstream
+		}
 	}
 
 	orcus_release_var(&in);
