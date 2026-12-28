@@ -35,6 +35,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> sub (<span class="type">string</span> str, <span class="type">int</span> start, <span class="type">int</span> end)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a sub string of a given string with a specified offset.<br>
 		returns an empty string if the offsets are out of bounds.
@@ -47,6 +48,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> reverse (<span class="type">string</span> str)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a string which contains the reverse copy of the input string
 	</p>
@@ -59,6 +61,7 @@
 
 <div>
 	<h3 class="function"><span class="type">int</span>|<span class="type">nil</span>, <span class="type">int</span>|<span class="type">nil</span> find (<span class="type">string</span> str, <span class="type">string</span> match, <span class="optional">[<span class="type">int</span> start=0]</span> )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		attempts to find the string match inside of the provided string.<br>
 		if found, returns the position in the string where it occurs, as well as where it ends.<br>
@@ -73,6 +76,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span>, <span class="type">int</span> replace (<span class="type">string</span> str, <span class="type">string</span> match, <span class="type">string</span> replacment, <span class="optional">[<span class="type">int</span> max_replacments=infinity]</span> )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		searches a string for all occurrences of a match, and replaces them with another string.<Br>
 		if the max replacements argument is provided, it can be used to limit the number of replacements done. <Br>
@@ -86,6 +90,7 @@
 
 <div>
 	<h3 class="function"><span class="type">int</span> count (<span class="type">string</span> str, <span class="type">string</span> match)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the number of times the match is found in the string. 
 	</p>
@@ -97,6 +102,7 @@
 
 <div>
 	<h3 class="function"><span class="type">array</span> toarray (<span class="type">string</span> str)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns an array representing the characters in a string. 
 	</p>
@@ -108,6 +114,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> fromarray (<span class="type">array</span> characters)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		converts an array into a string. integers will have their lower 8 bits turned into a character.<br>
 		all other types will be ignored, and replaced with the null character (\x00). 
@@ -120,6 +127,7 @@
 
 <div>
 	<h3 class="function"><span class="type">array</span> separate (<span class="type">string</span> str, <span class="type">string</span> separator)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns an array containing substrings of the input string, delimited by the separator. does not include the separator.<br>
 		behavior is undefined if the seperator occurs at the start or end of the string, or if the seperator string is empty.
@@ -132,6 +140,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> upper (<span class="type">string</span> str)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		takes a string and returns it with all uppercase characters. 
 	</p>
@@ -143,6 +152,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> lower (<span class="type">string</span> str)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		takes a string and returns it with all lowercase characters. 
 	</p>
@@ -154,6 +164,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> format (<span class="type">string</span> formatstring, <span class="type">variable</span> ...)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		takes a formatted string and adds in received values. works with similar syntax to C's printf.<br/>
 		formats start with a %, followed by a character depending on the value. this function will type coerce, and will never cause an error from the variadic arguments.<br/>
@@ -236,6 +247,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">int</span>|<span class="type">nil</span>, <span class="type">int</span>|<span class="type">nil</span>  pfind (<span class="type">string</span> str, <span class="type">string</span> match, <span class="option">[<span class="type">int</span> start=0]</span>)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		The same principal as string.find, but uses pattern matching on the match string. 
 	</p>
@@ -247,6 +259,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">array</span> pextract (<span class="type">string</span> str, <span class="type">string</span> match)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		Takes a string and a pattern match, and returns all matches as an array. if none were found, an empty array will be returned. 
 	</p>
@@ -258,6 +271,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">string</span>, <span class="type">int</span> preplace  (<span class="type">string</span> str, <span class="type">string</span> match, <span class="optional">[<span class="type">int</span> max_replacments=infinity]</span>)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		same function as string.replace, but works with pattern matching for finding occurrences. 
 	</p>
@@ -269,6 +283,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">int</span> pcount  (<span class="type">string</span> str, <span class="type">string</span> match)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		same as string.count, but uses pattern matches. 
 	</p>
@@ -280,6 +295,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">string</span> escape (<span class="type">string</span> string)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		takes a string, and substitutes characters so that it could be interpreted properly as a string in orcus.<br>
 		replaces quote mark (") and backslash (\)
@@ -292,6 +308,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">string</span> escape_url (<span class="type">string</span> string)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		takes a string, and substitutes characters so that it could be interpreted properly as a URL location. this does not create a URL adress, as many control characters will be escaped, such as ( / + or & 
 	</p>
@@ -303,6 +320,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">string</span> escape_c (<span class="type">string</span> string)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		takes a string, and substitutes characters that conform to the C escape sequence standards. does not escape hex characters, but will escape null. 
 	</p>
@@ -314,6 +332,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">string</span> escape_html (<span class="type">string</span> string)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		takes a string, and substitutes characters so that the text may be used in HTML or XML without causing any special formatting changes.<br/>
 		escapes the following characters: &lt; &gt; &amp; &quot;
@@ -326,6 +345,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">string</span> copy (<span class="type">string</span> string)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		takes a string and creates a copy of it, as a distinct object with separate internal pointer and reference count. strings, unlike arrays or tables, will compare content to determine equality, so a copied string will be equal with the original.<br>
 		useful for sending string values over to a thread where refcounting can result in races.
@@ -340,6 +360,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">string</span> match (<span class="type">string</span> string, <span class="type">string</span> match, <span class="type">function</span> function)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>first arg string's references are modified<br>if the provided function is freed during execution, may read invalid data.</td></tr></table>
 	<p>
 		takes a string. for each instance of the match substring found, the function is called.<br>
 		the function is given the base string, substring, start position, and end position<br>
@@ -362,6 +383,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">string</span> pmatch (<span class="type">string</span> string, <span class="type">string</span> match, <span class="type">function</span> function)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>first arg string's references are modified<br>if the provided function is freed during execution, may read invalid data.</td></tr></table>
 	<p>
 		the same principal as string.match, but uses pattern matching instead of a direct substring.
 	</p>
@@ -376,6 +398,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">string</span> repeat (<span class="type">string</span>|<span class="type">int</span> characters, <span class="type">int</span> count)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		repeats a provided characters count times, and returns the result as a string.<br>
 		can take an int instead of a string, in which case the lowest 8 bits will be used as a single character.<br>
@@ -389,6 +412,7 @@ pattern sequences are always 2 characters wide, and start with a % to make them 
 
 <div>
 	<h3 class="function"> <span class="type">string</span> setchars (<span class="type">string</span> string, <span class="type">string</span> characters, <span class="type">int</span> offset)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		takes a string, and sets its chars to the characters string at the provided offset.<br>
 		will expand a string to fit the demands of the args.<br>

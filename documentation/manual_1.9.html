@@ -35,6 +35,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">void</span> dumpstack ( )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>output to stdout may overlap</td></tr></table>
 	<p>
 		logs information about the current state's stack to stdout, including how many variables are on the stack, what the variables' values are, and unallocated variables, as well as the allocated size of the stack array.
 	</p>
@@ -46,6 +47,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">void</span> dumpstate ( )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>output to stdout may overlap</td></tr></table>
 	<p>
 		logs information about the current state structure to stdout, including how far the each state is into execution, the instruction address, and which state is the parent state recursively, until the master state is reached.
 	</p>
@@ -57,6 +59,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">void</span> dumpenv ( )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>output to stdout may overlap</td></tr></table>
 	<p>
 		logs information about the environment to stdout, including associated state, and all values stored inside the environment table, and does so for each parent state until the master state.
 	</p>
@@ -68,6 +71,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">void</span> dumpconstants ( )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>output to stdout may overlap</td></tr></table>
 	<p>
 		logs information about the state's constants to stdout, including how many constants the state has, and what the values of the constants are.
 	</p>
@@ -79,6 +83,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">void</span> dumpbytecode ( <span class="optional">[<span class="type">function</span> function=_ENV]</span> )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>output to stdout may overlap</td></tr></table>
 	<p>
 		logs information about the provided function to stdout, including the number of instructions, and each opcode and additional information.<br>
 		if no arg is given, instead uses the current state's bytecode. 
@@ -91,6 +96,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">void</span> dumprawbytecode ( <span class="optional">[<span class="type">function</span> function=_ENV]</span> )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>output to stdout may overlap</td></tr></table>
 	<p>
 		logs information about the provided function to stdout, including the number of instructions, as well as a binary view of each, including raw data in the form of signed, unsigned, and char values.<br>
 		if no arg is given, instead uses the current state's bytecode. 
@@ -103,6 +109,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">void</span> showrefs ( <span class="type">variable</span> var )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>output to stdout may overlap</td></tr></table>
 	<p>
 		Shows how many refs the value has, printed to stdout. If a non ref-counted variable is provided, it will display an invalid message, but not error.
 	</p>
@@ -114,6 +121,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">void</span> dumpdebuginfo ( <span class="optional">[<span class="type">function</span> function=_ENV]</span> )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>output to stdout may overlap</td></tr></table>
 	<p>
 		Displays the given function's (or current state's) debug tokens to stdout.
 	</p>
@@ -125,6 +133,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">string</span> traceback ( )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a string containing the current traceback, including line number, column, and associated code
 	</p>

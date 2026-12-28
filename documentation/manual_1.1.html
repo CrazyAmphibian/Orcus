@@ -46,6 +46,7 @@
 
 <div>
 	<h3 class="function"><span class="type">void</span> print (<span class="type">variable</span> ...)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>output to stdout may overlap if 2 threads call print at the same time</td></tr></table>
 	<p>
 		converts every arg to a string, then writes each to stdout, using tab (\t) as a delimiter between each variable. puts newline (\n) at the end of every call, even if no variables were given.
 	</p>
@@ -57,6 +58,7 @@
 
 <div>
 	<h3 class="function"><span class="type">void</span> iterate  (<span class="type">structure</span> data, <span class="type">callable</span> executor)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>modifies reference count of structure and callable</td></tr></table>
 	<p>
 		takes a structure and a callable. for each element, the index, associated data, and structure will be sent to the callable. The key will be the first argument, the value will be the second, and the structure will be the third. if the callable returns a value considered true by orcus boolean logic, it will stop traversing the structure similar to how the break keyword works in a loop. returning a non-true value will simply halt iteration of the current element, like the continue keyword in a loop.
 	</p>
@@ -76,6 +78,7 @@
 
 <div>
 	<h3 class="function"><span class="type">bool</span>, <span class="type">...</span> rcall  (<span class="type">callable</span> function, <span class="optional">[<span class="type">table</span> enviroment=_ENV]</span>, <span class="type">variable</span> ...)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>if callable or enviroment table is garbage collected during a call, a use-after-free error will occur.<br>if table is shared across threads, stale memory may be used if either thread adds a new key.</td></tr></table>
 	<p>
 		takes a function and calls it with a restricted environment given by a table.<br/>
 		if nil is given, or no second arg is provided, the current calling enviroment will be used instead.<br>
@@ -97,6 +100,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> dump  (<span class="type">serializable</span> variable)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		takes a variable, and returns a string containing data which represents that variable. this string, when compiled back, will be read as that variable. not as good as io.serialize for saving data, but it is useful for a human-readable format.
 	</p>
@@ -110,6 +114,7 @@
 
 <div>
 	<h3 class="function"><span class="type">function</span>|<span class="type">string</span> compile  (<span class="type">string</span> code)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		attempts to compile a string as if it were orcus code. if successful, it will return a function which does that code. otherwise, returns a string containing the error encountered when compiling. 
 	</p>
@@ -123,6 +128,7 @@
 
 <div>
 	<h3 class="function"><span class="type">int</span> type  (<span class="type">variable</span> variable)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the type of a variable as an integer 
 	</p>
@@ -137,6 +143,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> tostring  (<span class="type">variable</span> variable)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a string representing a variable 
 	</p>
@@ -153,6 +160,7 @@
 
 <div>
 	<h3 class="function"><span class="type">number</span>|<span class="type">nil</span> tonumber  (<span class="type">variable</span> variable)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a number which represents another variable.<br>
 		attempts to return an integer first, then a float. otherwise, returns nil. 
@@ -167,6 +175,7 @@
 
 <div>
 	<h3 class="function"><span class="type">int</span>|<span class="type">nil</span> toint  (<span class="type">variable</span> variable)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns an integer which represents another variable.<br>
 		Operates in the same manner as tonumber, but will type convert a float result into an int. may return nil. 
@@ -181,6 +190,7 @@
 
 <div>
 	<h3 class="function"><span class="type">float</span>|<span class="type">nil</span> tofloat  (<span class="type">variable</span> variable)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a float which represents another variable.<br>
 		Operates in the same manner as tonumber, but will type convert an int result into a float. may return nil. 
@@ -195,6 +205,7 @@
 
 <div>
 	<h3 class="function"><span class="type">bool</span>  loadlibrary  (<span class="type">string</span> path)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>behavior of outside libraries cannot be gaurenteed to be thread-safe when initializing<br>loading a dynamic library should be done at start of execution.<br>loading multiple libraries at the same time can lead to corrupting Orcus' global internal type define trackers</td></tr></table>
 	<p>
 		attempts to load a dynamic library at the specified location. The library it looks for is a precompiled C/C++ file. The file is platform dependent.<br>
 		On windows, it will be a dll, and on unix systems, it will be an so.<br>
@@ -208,6 +219,7 @@
 
 <div>
 	<h3 class="function"><span class="type">variable</span>|<span class="type">nil</span>  deepcopy  (<span class="type">variable</span> variable)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>should be used when passing data to threads</td></tr></table>
 	<p>
 		creates a clone of a variable, and recursively copies elements for arrays and tables. cloned variables contain the same values, however they are treated as seperate objects.<br>
 		This function accounts for self-referential tables and supports the same variable being used multiple times in the same dataset.<br>
@@ -226,6 +238,7 @@
 
 <div>
 	<h3 class="function"><span class="type">void</span> error  (<span class="type">errorstring</span> variable)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>threads have their own isolated state and will not propigate errors</td></tr></table>
 	<p>
 		throws a custom error string. follows standard error reporting and propagation rules. non-string types will be converted to strings.
 	</p>
@@ -239,6 +252,7 @@
 
 <div>
 	<h3 class="function"><span class="type">table</span> addlibs  ([<span class="type">table</span> table])</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>do not supply the same table across threads, as it can lead to writing to stale memory</td></tr></table>
 	<p>
 		adds all libraries to the supplied table. if no arg is supplied, creates a new table.<br>
 		to be used for manual library permission setting for substates, or for creating a new instance of library tables, such as with rcall or threads.<Br>
@@ -256,6 +270,7 @@
 
 <div>
 	<h3 class="function"><span class="type">void</span> sleep  (<span class="type">number</span> time)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		suspends execution of the current thread and hands processing time to the system for the supplied time, in seconds.<br>
 		may exit early if an interrupt signal is sent<br>

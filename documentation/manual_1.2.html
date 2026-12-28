@@ -42,6 +42,7 @@
 
 <div>
 	<h3 class="function"><span class="type">number</span> min (<span class="type">number</span> ...)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the lowest number provided.<br>
 		returns infinity if no numbers are provided.<br>
@@ -56,6 +57,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">number</span> max (<span class="type">number</span> ...)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the highest number provided.<br>
 		returns negative infinity if no numbers are provided.<br>
@@ -70,6 +72,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> floor (<span class="type">number</span> number)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the next lowest integer that can represent the supplied value.
 	</p>
@@ -82,6 +85,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> ceil (<span class="type">number</span> number)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the next highest integer that can represent the supplied value.
 	</p>
@@ -94,6 +98,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">float</span> radians (<span class="type">number</span> angle)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		converts an angle from degrees to radians.
 	</p>
@@ -105,6 +110,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">float</span> degrees (<span class="type">number</span> angle)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		converts an angle from radians to degrees.
 	</p>
@@ -116,6 +122,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">float</span> log (<span class="type">number</span> number, <span class="optional">[<span class="type">number</span> base=math.e]</span>)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the logarithm of a supplied number, given an optional base.<br>
 		If no base is given, the natural logarithm (e) is used.<br>
@@ -130,6 +137,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">number</span> abs (<span class="type">number</span> number)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the absolute value of a number 
 	</p>
@@ -144,6 +152,7 @@
 	<h3 class="function"> <span class="type">float</span> sin (<span class="type">number</span> angle)</h3>
 	<h3 class="function"> <span class="type">float</span> cos (<span class="type">number</span> angle)</h3>
 	<h3 class="function"> <span class="type">float</span> tan (<span class="type">number</span> angle)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the sine, cosine, or tangent of an angle, in radians.
 	</p>
@@ -159,6 +168,7 @@
 	<h3 class="function"> <span class="type">float</span> asin (<span class="type">number</span> angle)</h3>
 	<h3 class="function"> <span class="type">float</span> acos (<span class="type">number</span> angle)</h3>
 	<h3 class="function"> <span class="type">float</span> atan (<span class="type">number</span> angle)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the arcsine, arccosine, or arctangent of a given length ratio as a float, and returns the angle in radians.<br>
 		may return nan with invalid inputs<br>
@@ -173,6 +183,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">float</span> atan2 (<span class="type">number</span> x, <span class="type">number</span> y)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a radian angle to point to the relative coordinates x,y<br>
 		handles edge cases, and will always return a valid angle when given ordinary numbers<br>
@@ -185,6 +196,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> randomseed (<span class="optional">[<span class="type">int</span> seed]</span>)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>random generation state is a global variable, and will lead to undesirable race conditions if used across threads</td></tr></table>
 	<p>
 		if provided, sets the random number generator's seed.<br>
 		only the lowest 32 bits of the seed will be read.<br>
@@ -200,6 +212,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">float</span> random (<span class="optional">[<span class="type">number</span> minimum, <span class="type">number</span> maximum]</span>)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>random generation state is a global variable, and will lead to undesirable race conditions if used across threads</td></tr></table>
 	<p>
 		returns a random number as a float.<br>
 		if no arguments are provided, the result will be between 0 and 1.<br>
@@ -217,6 +230,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> randomint (<span class="optional">[<span class="type">int</span> minimum, <span class="type">int</span> maximum]</span>)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>random generation state is a global variable, and will lead to undesirable race conditions if used across threads</td></tr></table>
 	<p>
 		returns a random number as an int.<br>
 		the random number will be between minimum and maximum, inclusive of the high and low bounds.<br> 
@@ -231,6 +245,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">bool</span> isnan (<span class="type">float</span> number)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a bool if the supplied float is a non-number value.<br>
 		this includes all types of NaN, as well as infinity.<br>
@@ -248,6 +263,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">number</span> amax (<span class="type">array</span> values)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the highest value in an array, or negative infinity if no values were found.<br> 
 		skips non-number values. 
@@ -263,6 +279,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">number</span> amin (<span class="type">array</span> values)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the lowest value in an array, or infinity if no values were found.<br> 
 		skips non-number values. 
@@ -279,6 +296,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">number</span> mean (<span class="type">number</span> ...)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the mean (average) of all numbers given.<br>
 		if no numbers are provided, returns NaN 
@@ -294,6 +312,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">number</span> amean (<span class="type">array</span> values)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the mean (average) of all values in array, or NaN if no values were found.<br>
 		skips non-number values. <br>
@@ -310,6 +329,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">float</span> stddev (<span class="type">number</span> ...)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the sample standard deviation (Bessel's correction applied) of all numbers given.<br>
 		skips non-number values<br>
@@ -324,6 +344,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">float</span> astddev (<span class="type">array</span> values)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the sample standard deviation (Bessel's correction applied) of all numbers in the given array.<br>
 		skips non-number values<br>
@@ -342,6 +363,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">float</span> median (<span class="type">number</span> ...)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the median of all provided values<br>
 		skips non-number values<br>
@@ -356,6 +378,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">float</span> amedian (<span class="type">array</span> values)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the median of all numbers in the given array.<br>
 		skips non-number values<br>

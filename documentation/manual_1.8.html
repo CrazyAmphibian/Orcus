@@ -34,7 +34,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">thread</span>|<span class="type">nil</span> new ( <span class="type">callable</span> function, <span class="optional">[<span class="type">table</span> enviroment=_ENV]</span>, <span class="type">variable</span> ... )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>provided table should not be accessed by anything other than the thread it was given to, or the program may read bad memory</td></tr></table>
 	<p>
 		creates a new thread with a given function, and immedietly begins execution. caution is advised when multithreading, as no safeguards are put in place to prevent data races.<br>
 		optional second arg specifies an environment override to prevent the thread from modifying global data. can be supplied with nil to ignore it.<br>
@@ -67,6 +67,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">bool</span> isfinished (<span class="type">thread</span> thread)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a bool if a thread has finished execution. 
 		
@@ -79,6 +80,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">bool</span> isrunning (<span class="type">thread</span> thread)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a bool if a thread is executing code.<br>
 		will always returns the inverse result of isfinished. 
@@ -92,6 +94,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">variable</span>|<span class="type">nil</span> fetch (<span class="type">thread</span> thread)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>if more than 1 thread reads at a time, there could be a race in reading data and potentially corrupt the output variable count</td></tr></table>
 	<p>
 		returns the next variable from a finished thread.<br>
 		if there are no more variables returned by the thread, nil will be given instead<br>
@@ -114,6 +117,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">void</span> abort (<span class="type">thread</span> thread)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>stopping a thread twice before its state can update may result in a crash, depending on the system.</td></tr></table>
 	<p>
 		kills a thread. This should only be used in dire circumstances where a thread is held up indefinitely, as resources will not properly be freed. 
 		
@@ -126,6 +130,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> getcount (<span class="type">thread</span> thread)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the next number of results that a thread has in the form of an integer, or 0, if the thread is still running. 
 		
@@ -140,6 +145,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> await (<span class="type">thread</span> thread)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		halts the main thread until the supplied thread is finished. 
 		
@@ -152,6 +158,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">void</span> break (<span class="type">thread</span> thread)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>data write race condition may occur, which could cause undefined behavior</td></tr></table>
 	<p>
 		attempts to stop a running thread by forcing it to stop bytecode execution.<br>
 		preferable to thread.abort, as it allows for variables to be properly freed.<br>
@@ -166,6 +173,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">bool</span> checkerror (<span class="type">thread</span> thread)</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a boolean if a thread encountered an error. 	
 	</p>

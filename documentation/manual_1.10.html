@@ -60,6 +60,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">array</span> addresslookup ( <span class="type">string</span> location )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns an array containing information about an address, listing data in tables. Each table represents an address that can be used for sockets.<br>
 		operates as a lookup, and can turn things such as domain names into a usable IP address.<br>
@@ -84,6 +85,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">string</span> addresstostring ( <span class="type">string</span> address )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a human-readable string from an address string.<br>
 		works with IPv4 and IPv6 addresses. IPv4 uses period separators, and IPv6 uses colons.<br>
@@ -100,6 +102,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">string</span>|<span class="type">nil</span> stringtoaddress ( <span class="type">string</span> ip_str )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a usable binary address string from the input string of a human-readable address.<br>
 		does not perform any domain resolution.<br>
@@ -118,6 +121,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">void</span> close ( <span class="type">socket</span> socket )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>closing a socket twice may lead to a crash if both call the system command at the same time</td></tr></table>
 	<p>
 		closes a socket object.<br>
 		has no effect on an already closed socket.<br>
@@ -136,6 +140,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">socket</span>|<span class="type">nil</span>, <span class="type">int</span> create_udp ( <span class="optional">[<span class="type">int</span> port=0], [<span class="type">bool</span> IPv4=false]</span> )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>if both threads ask for the same port then only one will be able to create the socket</td></tr></table>
 	<p>
 		attempts to create a new UDP socket with the given port.<br>
 		only the lowest 16 bits of the port parameter are read.<br>
@@ -168,6 +173,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">array</span> acceptcons ( <span class="type">socket</span> socket, <span class="optional">[<span class="type">int</span> num_to_accept=all]</span> )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>can cause a race condition in active connection counter, leading to a corrupted state<br>incoming connections will be split across the seperate calls in an undefined way</td></tr></table>
 	<p>
 		accepts pending incoming connections.<br>
 		for UDP, this is not needed to send and receive data from other sockets, and has no effect on the network, and it should be ignored.<br>
@@ -188,6 +194,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">array</span> getcons ( <span class="type">socket</span> socket )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>if both threads ask for the same port then only one will be able to create the socket</td></tr></table>
 	<p>
 		returns an array containing all of a socket's connections, as system handle integers.<br>
 		for UDP, this will always be an empty array, as UDP does not track connections.<br>
@@ -201,6 +208,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">void</span> removecon ( <span class="type">socket</span> socket, <span class="type">int</span> handle )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>if both threads close the same connection, a crash may occur<br>read/write race condition can corrupt the active connections array</td></tr></table>
 	<p>
 		closes and removes a connection from a socket, freeing a slot for another to connect.<br>
 		does nothing if the handle is invalid.<br>
@@ -223,6 +231,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> send_address ( <span class="type">socket</span> socket, <span class="type">string</span> address, <span class="type">int</span> port, <span class="type">string</span> message )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>packet ordering is a race condition</td></tr></table>
 	<p>
 		attempts to send the given address and port the provided string, via the socket.<br>
 		returns how many bytes were sent, or 0 on failure<br>
@@ -239,6 +248,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> send_handle ( <span class="type">socket</span> socket, <span class="type">int</span> handle, <span class="type">string</span> message )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>packet ordering is a race condition</td></tr></table>
 	<p>
 		attempts to send the given handle the provided string, via the socket.<br>
 		returns how many bytes were sent, or 0 on failure<br>
@@ -259,6 +269,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> send_connected ( <span class="type">socket</span> socket, <span class="type">string</span> message )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>packet ordering is a race condition</td></tr></table>
 	<p>
 		attempts to send the provided message to the socket's connection, as set by the connect function.<br>
 		returns how many bytes were sent, or 0 on failure<br>
@@ -277,6 +288,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">string</span>|<span class="type">nil</span>, <span class="type">string</span>|<span class="type">int</span>|<span class="type">nil</span>, <span class="type">int</span>|<span class="type">nil</span> receive ( <span class="type">socket</span> socket, <span class="optional">[<span class="type">int</span> handle=any]</span> )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>packet ordering is a race condition</td></tr></table>
 	<p>
 		attempts to read incoming data from the provided socket.<br>
 		if no args out are requested, the data is instead discarded.<br>
@@ -301,6 +313,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">string</span>|<span class="type">nil</span>, <span class="type">string</span>|<span class="type">int</span>|<span class="type">nil</span>, <span class="type">int</span>|<span class="type">nil</span> receive_bytes ( <span class="type">socket</span> socket, <span class="type">int</span> num_bytes, <span class="optional">[<span class="type">int</span> handle=any]</span> )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>packet ordering is a race condition</td></tr></table>
 	<p>
 		attempts to read incoming data from the provided socket.<br>
 		the size of the returned string will be at most num_bytes. If there is not enough data, then the actual size will be less.<br>
@@ -325,6 +338,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">socket</span>|<span class="type">nil</span>, <span class="type">int</span> create_tcp ( <span class="optional">[<span class="type">int</span> port=0], [<span class="type">bool</span> IPv4=false]</span>  )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>if both threads ask for the same port then only one will be able to create the socket</td></tr></table>
 	<p>
 		attempts to create a new TCP socket with the given port.<br>
 		only the lowest 16 bits of the port parameter are read.<br>
@@ -359,6 +373,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> connect ( <span class="type">socket</span> socket, <span class="type">string</span> address, <span class="type">int</span> port )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>behavior is undefined and system dependent</td></tr></table>
 	<p>
 		attempts to initiate connection between two TCP sockets, which is required for them to communicate.<br>
 		if a UDP socket is given, it will ignore all incoming traffic that does not originate from the connected location.<br>
@@ -387,6 +402,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">bool</span> listen ( <span class="type">socket</span> socket )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>behavior is undefined and system dependent</td></tr></table>
 	<p>
 		makes the provided TCP socket become a listening socket. This is needed for sockets that are to receive from multiple sockets (eg, the server side).<br>
 		always fails if a UDP socket is provided, as this operation is useless for a UDP socket, and is not supported in is protocol.<br>
@@ -405,6 +421,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">string</span>|<span class="type">nil</span>, <span class="type">int</span>|<span class="type">nil</span> handle_address ( <span class="type">socket</span> socket, <span class="type">int</span> handle )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>avoid modifying the connection array</td></tr></table>
 	<p>
 		takes a connection handle to a TCP socket and returns the address and port<br>
 		returns nil on failure<br>
@@ -425,6 +442,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">bool</span> isopen ( <span class="type">socket</span> socket )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns if a socket is open.<br>
 	</p>
@@ -440,6 +458,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> gettype ( <span class="type">socket</span> socket )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the type of a socket's protocol<br>
 	</p>
@@ -453,6 +472,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> getprotocol ( <span class="type">socket</span> socket )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the socket's network protocol<br>
 	</p>
@@ -467,6 +487,7 @@
 
 <div>
 	<h3 class="function"> <span class="type">int</span> buffered ( <span class="type">socket</span> socket, <span class="optional">[<span class="type">int</span> handle=any]</span> )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>returned count may be inaccurate if concurrent reads are occuring</td></tr></table>
 	<p>
 		returns the size of available data of the receiving buffer of the socket.<br>
 		can take a handle int to specify which connected socket to look at. if not specified, the first connection with data will be probed instead. this parameter has no effect on a UDP socket.<br>

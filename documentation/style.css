@@ -116,3 +116,19 @@ a{
 .optional {
 	font-style:italic;
 }
+
+
+.multithreadinfo{
+	border:1px solid;
+	padding:2px;
+	margin-top:-1em; /*to account for function headers <h3> adding a ton of bottom margin*/
+	background-color:#ccc;
+}
+
+.multithreadinfo td{
+	border:none;
+	text-align:center;
+}
+.multithreadinfo td:first-child{
+	text-align:left;
+}

@@ -41,7 +41,7 @@
 
 <div>
 	<h3 class="function"><span class="type">void</span> flush ( <span class="type">array</span> array )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>if called on an array being actively used, will cause a use-after-free error and crash</td></tr></table>
 	<p>
 		removes all nil entries from an array, so that all values spanning 0 to the maximum have a value 
 	</p>
@@ -55,7 +55,7 @@
 
 <div>
 	<h3 class="function"><span class="type">array</span> copy ( <span class="type">array</span> array )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a new array containing the same values as the old one, but as a seperate object. 
 	</p>
@@ -70,7 +70,7 @@
 
 <div>
 	<h3 class="function"><span class="type">int</span> insert ( <span class="type">array</span> array, <span class="type">variable</span> element, <span class="optional">[<span class="type">int</span> index=end]</span> )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>if called on an array being actively used, will cause a use-after-free error and crash</td></tr></table>
 	<p>
 		adds element to array.<br>
 		if index is specified, the new element will be at that location, shifting all other elements forward to make space.<br>
@@ -88,6 +88,7 @@
 
 <div>
 	<h3 class="function"><span class="type">variable</span> remove  ( <span class="type">array</span> array, <span class="type">int</span> index )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>if called on an array being actively used, will cause a use-after-free error and crash</td></tr></table>
 	
 	<p>
 		removes an element from an array.<br>
@@ -104,7 +105,7 @@
 
 <div>
 	<h3 class="function"><span class="type">void</span> swap  ( <span class="type">array</span> array, <span class="type">int</span> index1, <span class="type">int</span> index2 )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>if called on an array being actively used, will lead to a data race if the swapped variables are read.<br> may lead to memory leaks or use-after free errors if swapping with a position that doesn't exist</td></tr></table>
 	<p>
 		swaps the positions of 2 variables in an array.<br>
 		if a position does not exist, nil will be used instead. 
@@ -119,7 +120,7 @@
 
 <div>
 	<h3 class="function"><span class="type">void</span> sort  ( <span class="type">array</span> array, <span class="type">function</span>|<span class="type">int</span> sorting_function )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>uses global shared variables to store function state if given an Orcus function<br>will cause data races if used on a table that is being used by another thread.</td></tr></table>
 	<p>
 		takes an array, and runs a sorting function through it.<br>
 		orcus functions take 2 values and should return 1, 0, or -1. <br>
@@ -137,7 +138,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> concat  ( <span class="type">array</span> array, <span class="type">string</span> separator )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a string formed from each element in an array, from 0 to the end, and adds the separator string between each element.<br>
 		automatically runs tostring on each element. 
@@ -152,7 +153,7 @@
 
 <div>
 	<h3 class="function"><span class="type">table</span> totable  ( <span class="type">array</span> array )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		creates and returns a new table, copying all values stored in the provided array.<br>
 		preserves negative indexes, but will skip nil values.<br>
@@ -168,7 +169,7 @@
 
 <div>
 	<h3 class="function"><span class="type">bool</span>, <span class="type">int</span>|<span class="type">nil</span> hasvalue  ( <span class="type">array</span> array, <span class="type">variable</span> value )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns if an array is storing the provided value.<br>
 		returns a boolean if it does, as well as the index as an integer. Otherwise, returns false and nil.<br>
@@ -187,7 +188,7 @@
 
 <div>
 	<h3 class="function"><span class="type">int</span>, <span class="type">array</span> keyswithvalue  ( <span class="type">array</span> array, <span class="type">variable</span> value )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns all indexes where the associated value matches the provided.<br>
 		returns how many indexes matched with the provided value, as well as an array containing all indexes which did.<br>

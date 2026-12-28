@@ -38,6 +38,7 @@
 
 <div>
 	<h3 class="function"><span class="type">int</span> time ( )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns an integer of the current time in seconds since the epoch (unix time) 
 	</p>
@@ -49,6 +50,7 @@
 
 <div>
 	<h3 class="function"><span class="type">float</span> clock ( )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns a float of how long the program has been running 
 	</p>
@@ -60,6 +62,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> execute  (<span class="type">string</span> command )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>safety of called command is not guaranteed.</td></tr></table>
 	<p>
 		executes a string as if it were a shell command.<br>
 		input is platform-dependent.<br>
@@ -73,6 +76,7 @@
 
 <div>
 	<h3 class="function"><span class="type">int</span> call   (<span class="type">string</span> command )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>safety of called command is not guaranteed.<br>commands that depend on the state of stdin/stdout may encounter race conditions.</td></tr></table>
 	<p>
 		executes a string as if it were a shell command.<br>
 		input is platform-dependent.<br>
@@ -86,6 +90,7 @@
 
 <div>
 	<h3 class="function"><span class="type">table</span> get_date  (<span class="type">int</span> epoch_time )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		Returns a table containing data about the date given an epoch timestep.<br>
 		The following data is given:
@@ -114,6 +119,7 @@
 
 <div>
 	<h3 class="function"><span class="type">int</span> get_time  (<span class="type">table</span> date )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		Returns an integer as epoch time, based upon the date table provided.<br>
 		returns -1 on an error.<br>
@@ -141,6 +147,7 @@
 
 <div>
 	<h3 class="function"><span class="type">void</span> exit  ( <span class="optional">[<span class="type">int</span> exitcode=0]</span> )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>can't have a data race if there's no data being modified</td></tr></table>
 	<p>
 		Closes the executable immediately, and returns an exit code to the operating system.<br>
 		By default this is 0. on 64 bit systems, integers will be downgraded to 32 bit before being passed.<br>

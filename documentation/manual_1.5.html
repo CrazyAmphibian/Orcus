@@ -35,6 +35,7 @@
 
 <div>
 	<h3 class="function"><span class="type">file</span>|<span class="type">nil</span> open ( <span class="type">string</span> path, <span class="type">string</span> mode )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>only one call will be able to open a file, the other call will fail</td></tr></table>
 	
 	<table class="tablefirstcollummono">
 	<tr>
@@ -105,7 +106,7 @@
 
 <div>
 	<h3 class="function"><span class="type">void</span> close ( <span class="type">file</span> file )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>closing a file twice may result in a crash if both threads close it at the same time.</td></tr></table>
 	<p>
 		closes an open file. this is needed to allow other programs to modify the files. 
 	</p>
@@ -119,7 +120,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> read ( <span class="type">file</span> file, <span class="optional">[<span class="type">int</span> number_bytes=all]</span>, <span class="optional">[<span class="type">int</span> offset=0]</span> )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>data race in reading may result in one thread reading 0 chars being read.</td></tr></table>
 	<p>
 		returns nil if a file was unable to be read. otherwise, returns the contents of the provided file.<br>
 		If number_bytes is not provided or is nil, the entire contents of the file are read.<br>
@@ -143,6 +144,7 @@
 
 <div>
 	<h3 class="function"><span class="type">int</span> write ( <span class="type">file</span> file, <span class="type">string</span> data, <span class="optional">[<span class="type">int</span> offset=end]</span> )</h3>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>data race in writing may result in file contents being written to the wrong offset</td></tr></table>
 	
 	<p>
 		attempts to write data to a file. returns how many characaters were written.<br>
@@ -160,7 +162,7 @@
 
 <div>
 	<h3 class="function"><span class="type">array</span> getfiles ( <span class="type">string</span> path )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns an array of strings containing the files in a specified directory.<br>
 		if the directory could not be located, returns an empty array instead.<br>
@@ -176,7 +178,7 @@
 
 <div>
 	<h3 class="function"><span class="type">array</span> getdirs ( <span class="type">string</span> path )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns an array of strings containing the directories in a specified directory.<br>
 		if the directory could not be located, returns an empty array instead.<br>
@@ -192,7 +194,7 @@
 
 <div>
 	<h3 class="function"><span class="type">array</span> lines ( <span class="type">file</span> file )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>data race in reading may result in one thread reading 0 chars being read.</td></tr></table>
 	<p>
 		returns an array of strings containing each line in a file. The file must be in read mode for any results to return. Does not include the newline characters themselves. 
 	</p>
@@ -206,7 +208,7 @@
 
 <div>
 	<h3 class="function"><span class="type">void</span> post ( <span class="type">string</span> text )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>output to stdout may overlap</td></tr></table>
 	<p>
 		writes a string to stdout.<br>
 		unlike print, the input must be a string. additionally, this function is not variadic, and will not add any terminating newlines. 
@@ -220,7 +222,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> prompt ( )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>may result in stdin overlapping<br>only 1 call will proceed</td></tr></table>
 	<p>
 		awaits input from stdin. input will be accepted after the user hits enter. returns a string containing the text, minus newlines.
 	</p>
@@ -233,7 +235,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> input ( )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>may result in stdin overlapping<br>only 1 call will proceed</td></tr></table>
 	<p>
 		awaits a single keypress from stdin. does not require pressing enter. returns the input as a string.<Br>
 		behavior on non-ascii characters or keys is platform-dependent.<br>
@@ -250,7 +252,7 @@
 
 <div>
 	<h3 class="function"><span class="type">bool</span> remove ( <span class="type">string</span> path )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>only one call will remove the file</td></tr></table>
 	<p>
 		attempts to remove a file with the given path.<br>
 		if successful, or the file doesn't exist, returns true, otherwise false. 
@@ -264,7 +266,7 @@
 
 <div>
 	<h3 class="function"><span class="type">bool</span> removedir ( <span class="type">string</span> path )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>only one call will remove the directory</td></tr></table>
 	<p>
 		attempts to remove a directory with the given name/path.<br>
 		if successful, or the directory doesn't exist, returns true, otherwise false.<br>
@@ -279,7 +281,7 @@
 
 <div>
 	<h3 class="function"><span class="type">bool</span> createdir ( <span class="type">string</span> path )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>only one call will create the directory</td></tr></table>
 	<p>
 		attempts to create a directory with the given name/path.<br>
 		if successful, or the directory already exists, returns true, otherwise false. 
@@ -293,7 +295,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span>|<span class="type">nil</span> serialize ( <span class="type">serializable</span> variable )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	
 	<table>
 		<tr><th>type</th><th>space used</th></tr>
@@ -322,7 +324,7 @@
 
 <div>
 	<h3 class="function"><span class="type">variable</span>|<span class="type">nil</span> deserialize ( <span class="type">string</span> serialized )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		converts a serialized string back into data.<br>
 		returns nil on failiure.<br>
@@ -342,7 +344,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> getworkingdir ( )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>behavior undefined if working directory changes mid-call</td></tr></table>
 	<p>
 		returns the executable's working directory, usually where the program was executed from, and not nescicarily where the executable is.<br>
 		returns the path using the system's path separator.<br>
@@ -357,7 +359,7 @@
 
 <div>
 	<h3 class="function"><span class="type">bool</span> setworkingdir ( <span class="type">string</span> path )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>likely to interfere with IO operations that use cwd relative paths<br>behavior undefined if working directory changes mid-call</td></tr></table>
 	<p>
 		attempts to set the executable's working directory to the provided path.<br>
 		returns a boolean to if it was successful<br>
@@ -375,7 +377,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> getexecutabledir ( )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the directory the executable is in.<br>
 		returns the path using the system's path separator. 
@@ -389,7 +391,7 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> getuserdir ( )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		returns the directory of the system's current user<br>
 		on windows, this will be something such as C:\Users\user<br>
@@ -405,7 +407,7 @@
 
 <div>
 	<h3 class="function"><span class="type">int</span> size ( <span class="type">file</span> file )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>data race in reading may result in one thread reading 0 chars being read.</td></tr></table>
 	<p>
 		returns the size of a file in bytes.<br>
 		if the file has read access, this will be the size of the entire file.<br>
@@ -422,7 +424,7 @@
 
 <div>
 	<h3 class="function"><span class="type">variable</span>|<span class="type">nil</span> read_json ( <span class="type">string</span> data )</h3>
-	
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
 	<p>
 		Converts a JSON string into Orcus structures.<br>
 		Returns nil upon failure<br>
