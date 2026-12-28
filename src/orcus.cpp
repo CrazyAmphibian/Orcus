@@ -766,7 +766,7 @@ void orcus_release_var(orcus_variable* const ORCUS_CPP_restrict var) {
 					t->threadobject = NULL;
 	#else
 					pthread_join(t->threadobject, NULL);
-					t->threadobject = NULL;
+					t->threadobject = 0;
 	#endif
 				}
 				if (t->customenv) {

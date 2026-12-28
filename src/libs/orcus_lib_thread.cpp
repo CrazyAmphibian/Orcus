@@ -295,7 +295,7 @@ void orcus_lib_thread_getvalue(orcus_state* const ORCUS_CPP_restrict M, const or
 		t->threadobject = NULL;
 #else
 		pthread_join(t->threadobject, NULL);
-		t->threadobject = NULL;
+		t->threadobject = 0;
 #endif
 	}
 	orcus_release_var(&in);
@@ -329,7 +329,7 @@ void orcus_lib_thread_abort(orcus_state* const ORCUS_CPP_restrict M, const orcus
 #else
 		pthread_cancel(t->threadobject);
 		pthread_join(t->threadobject, NULL);
-		t->threadobject = NULL;
+		t->threadobject = 0;
 #endif
 	}
 	t->finished = true;
@@ -395,7 +395,7 @@ void orcus_lib_thread_waitfor(orcus_state* const ORCUS_CPP_restrict M, const orc
 		t->threadobject = NULL;
 #else
 		pthread_join(t->threadobject, NULL);
-		t->threadobject = NULL;
+		t->threadobject = 0;
 #endif
 	}
 

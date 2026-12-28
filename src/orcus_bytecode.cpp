@@ -2232,7 +2232,7 @@ void ORCUS_BYTECODE_GET_KCS(orcus_state* const ORCUS_CPP_restrict M) {
 }
 
 void ORCUS_BYTECODE_MSET(orcus_state* const ORCUS_CPP_restrict M) { //Multi SET variables
-	const orcus_int number = *(orcus_int*)(M->bytecode->instructions + M->programcounter);
+	const orcus_uint number = *(orcus_int*)(M->bytecode->instructions + M->programcounter);
 	M->programcounter += ORCUS_INSTRUCTIONS_PER_VARIABLE_SIZE;
 
 	if (M->sizeofstack < (number * 2) + 1) {

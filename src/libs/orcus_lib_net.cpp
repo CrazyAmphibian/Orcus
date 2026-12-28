@@ -1171,7 +1171,7 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		*((sockaddr_in6*)&addr) = d_addr;
 	}
 
-	size_sent = sendto(s->sockethandle,msg->ptr ,msg->size,0, (sockaddr*)&addr,(int)addr_size);
+	size_sent = sendto(s->sockethandle,msg->ptr ,(int)msg->size,0, (sockaddr*)&addr,(int)addr_size);
 	if (size_sent == SOCKET_ERROR) {//error
 		size_sent = 0;
 #ifdef ORCUS_DEBUG

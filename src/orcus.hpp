@@ -292,7 +292,7 @@ struct orcus_threadholder {
 #ifdef _WIN32
 	HANDLE threadobject = NULL;
 #else
-	pthread_t threadobject = NULL;
+	pthread_t threadobject = 0;
 #endif
 	orcus_state* state = nullptr; //that's right, it carries an enviroment with it. very hilarious, obviously.
 	orcus_cfunc cfunction = nullptr;
