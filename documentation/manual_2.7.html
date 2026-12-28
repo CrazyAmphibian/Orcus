@@ -70,7 +70,7 @@
 		<tr> <td>ORCUS_ERROR_ALLOCATION</td> <td> memory allocation failiure.</td> <td></td> <td></td> <td></td> </tr>
 		<tr> <td>ORCUS_ERROR_WRONG_TYPE</td> <td> arg [number] wrong type. expected [type], got [type].</td> <td>pointer to orcus int of the provided type</td> <td>pointer to orcus int of the expected type</td> <td>pointer to orcus int of which arg number the error occured at.</td> </tr>
 		<tr> <td>ORCUS_ERROR_DIV_ZERO</td> <td> integer division by 0.</td> <td> </td> <td> </td> <td> </td> </tr>
-		<tr> <td>ORCUS_ERROR_INVALID_INDEX</td> <td> <i>unused.</i></td> <td> </td> <td> </td> <td> </td> </tr>
+		<tr> <td>ORCUS_ERROR_INVALID_INDEX</td> <td> invalid index type [type] </td> <td> pointer to orcus int of the provided type</td> <td> </td> <td> </td> </tr>
 		<tr> <td>ORCUS_ERROR_INSTRUCTION_FAILIURE</td> <td> failiure to execute instruction.</td> <td> </td> <td> </td> <td> </td> </tr>
 		<tr> <td>ORCUS_ERROR_CALL_NOT_FUNCTION</td> <td> attempt to call non-function value [type].</td> <td> pointer to orcus int of the provided type</td> <td> </td> <td> </td> </tr>
 		<tr> <td>ORCUS_ERROR_INDEX_INVALID_TYPE</td> <td> attempt to index invalid variable type [type].</td> <td>pointer to orcus int of the provided type </td> <td> </td> </tr>
@@ -85,6 +85,10 @@
 		<tr> <td>ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_FUNCTION_VARIABLEPROVIDED</td> <td>arg [num] wrong type. expected any function type, got [type] value [data]</td> <td>pointer to orcus_variable of the variable that was received</td> <td>pointer to orcus int of which arg the error occurred at</td> <td></td> </tr>
 		<tr> <td>ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE_VARIABLEPROVIDED</td> <td>arg [num] wrong type. expected an array or table, got [type] value [data]</td> <td>pointer to orcus_variable of the variable that was received</td> <td>pointer to orcus int of which arg the error occurred at</td> <td></td> </tr>
 		<tr> <td>ORCUS_ERROR_STACK_CORRUPT</td> <td>stack has been corrupted.</td> <td></td> <td></td> <td></td> </tr>
+		<tr> <td>ORCUS_ERROR_CALL_NOT_FUNCTION_VARIABLEPROVIDED</td> <td>attempt to call non-function [type] value [data]</td> <td>pointer to orcus_variable of the variable that was received</td> <td></td> <td></td> </tr>
+		<tr> <td>ORCUS_ERROR_INDEX_INVALID_TYPE_VARIABLEPROVIDED</td> <td>attempt to call non-function [type] value [data]</td> <td>pointer to orcus_variable of the variable that was received</td> <td></td> <td></td> </tr>
+		<tr> <td>ORCUS_ERROR_INVALID_INDEX_VARIABLEPROVIDED</td> <td>invalid index [type] value [data]</td> <td>pointer to orcus_variable of the variable that was received</td> <td></td> <td></td> </tr>
+		<tr> <td>ORCUS_ERROR_INDEX_INVALID_TYPE_VARIABLEPROVIDED</td> <td>attempt to index invalid variable [type] value [data]</td> <td>pointer to orcus_variable of the variable that was received</td> <td></td> <td></td> </tr>
 	</table>
 </div>
 

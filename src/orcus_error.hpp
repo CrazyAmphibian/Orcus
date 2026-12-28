@@ -10,10 +10,10 @@ enum ORCUS_ERROR_TYPES:uint32_t {
 	ORCUS_ERROR_ALLOCATION = 1,		//args:
 	ORCUS_ERROR_WRONG_TYPE = 2,		//args: provided, expected, arg number
 	ORCUS_ERROR_DIV_ZERO = 3,		//args:
-	ORCUS_ERROR_INVALID_INDEX = 4, // args: expected, provided
+	ORCUS_ERROR_INVALID_INDEX = 4, // for when the variable being used to index (the key) is invalid. args: expected, provided
 	ORCUS_ERROR_INSTRUCTION_FAILIURE = 5, //args:
 	ORCUS_ERROR_CALL_NOT_FUNCTION = 6 ,// args: provided
-	ORCUS_ERROR_INDEX_INVALID_TYPE = 7, // args: provided
+	ORCUS_ERROR_INDEX_INVALID_TYPE = 7, // for when the variable is not able to be indexed. args: provided
 	ORCUS_ERROR_NOT_ENOUGH_ARGS = 8, //args: provided, expected
 	ORCUS_ERROR_CUSTOM_STRING = 9, //args: c string
 	ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_NUMBER, //args: provided, arg number. for functions that can take ints or floats
@@ -25,6 +25,9 @@ enum ORCUS_ERROR_TYPES:uint32_t {
 	ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_FUNCTION_VARIABLEPROVIDED, //args: variable pointer, arg number. for functions that can take C and M functions
 	ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE_VARIABLEPROVIDED,//args: variable pointer, arg number. for functions that can take arrays or tables.
 	ORCUS_ERROR_STACK_CORRUPT,
+	ORCUS_ERROR_CALL_NOT_FUNCTION_VARIABLEPROVIDED, //args: variable pointer
+	ORCUS_ERROR_INDEX_INVALID_TYPE_VARIABLEPROVIDED, // for when the variable is not able to be indexed. args: variable pointer
+	ORCUS_ERROR_INVALID_INDEX_VARIABLEPROVIDED, // for when the variable being used to index (the key) is invalid. args: variable pointer
 };
 
 orcus_string* orcus_generate_error_string(orcus_state* M, const uint32_t errorcode, const orcus_int* data1 = nullptr, const orcus_int* data2 = nullptr, const orcus_int* data3 = nullptr);

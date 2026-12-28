@@ -850,12 +850,12 @@ void ORCUS_BYTECODE_SET(orcus_state* const ORCUS_CPP_restrict M) {
 		orcus_custom_typedef* def = orcus_get_type_def(table->type);
 		if (def && def->set_keyvar) {
 			if (!def->set_keyvar(table, key, value)) {
-				orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE_VARIABLEPROVIDED, table, 1);
+				orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_INVALID_INDEX_VARIABLEPROVIDED, key);
 				return;
 			}
 		}
 		else {
-			orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE_VARIABLEPROVIDED, table, 1);
+			orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_INDEX_INVALID_TYPE_VARIABLEPROVIDED, table);
 			return;
 		}
 	}
@@ -895,12 +895,12 @@ void ORCUS_BYTECODE_GET(orcus_state* const ORCUS_CPP_restrict M) {
 		orcus_custom_typedef* def = orcus_get_type_def(table->type);
 		if (def && def->get_keyvar) {
 			if (!def->get_keyvar(table, key, &value)) {
-				orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE_VARIABLEPROVIDED, table, 1);
+				orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_INVALID_INDEX_VARIABLEPROVIDED, key);
 				return;
 			}
 		}
 		else {
-			orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE_VARIABLEPROVIDED, table, 1);
+			orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_INDEX_INVALID_TYPE_VARIABLEPROVIDED, table);
 			return;
 		}
 	}
@@ -1258,7 +1258,7 @@ void ORCUS_BYTECODE_CALL(orcus_state* const ORCUS_CPP_restrict M) { //CALL funct
 		((orcus_cfunc)(ck.data.p))(M,args_in,args_out);
 		break;
 	default:
-		orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_FUNCTION, &ck, 0);
+		orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_CALL_NOT_FUNCTION_VARIABLEPROVIDED, &ck);
 		orcus_release_var(&ck);
 		return;
 	}
@@ -1321,7 +1321,7 @@ void ORCUS_BYTECODE_LEN(orcus_state* const ORCUS_CPP_restrict M) { //LENgth
 			var->data.i = len;
 		}
 		else {
-			orcus_raise_error_nonpointer(M, ORCUS_ERROR_INDEX_INVALID_TYPE, var->type);
+			orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_INDEX_INVALID_TYPE_VARIABLEPROVIDED, var);
 		}
 		}
 		return;
@@ -2105,12 +2105,15 @@ void ORCUS_BYTECODE_SET_KCS(orcus_state* const ORCUS_CPP_restrict M) {
 					return;
 				}
 				key.data.p = keystr;
-				succ=def->set_keyvar(table, &key, value);
+				succ = def->set_keyvar(table, &key, value);
+				if (!succ) {
+					orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_INDEX_INVALID_TYPE_VARIABLEPROVIDED, table);
+				}
+			}else{
+				orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_INDEX_INVALID_TYPE_VARIABLEPROVIDED, table);
 			}
 
-			if(!succ) {
-				orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE_VARIABLEPROVIDED, table, 1);
-			}
+			
 			return;
 		}
 	}
@@ -2202,10 +2205,12 @@ void ORCUS_BYTECODE_GET_KCS(orcus_state* const ORCUS_CPP_restrict M) {
 				orcus_release_var(&key);
 				orcus_release_var(table);
 				*table = value;
+				if (!succ) {
+					orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_INDEX_INVALID_TYPE_VARIABLEPROVIDED, table);
+				}
 			}
-
-			if (!succ) {
-				orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_WRONG_TYPE_EXPECTS_ANY_STORAGETYPE_VARIABLEPROVIDED, table, 1);
+			else {
+				orcus_raise_error_firstargpointeronly(M, ORCUS_ERROR_INDEX_INVALID_TYPE_VARIABLEPROVIDED, table);
 			}
 			return;
 		}

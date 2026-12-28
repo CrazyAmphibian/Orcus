@@ -158,13 +158,43 @@ orcus_string* orcus_generate_error_string(orcus_state* M, const uint32_t errorco
 			snprintf(buffer, buffer_size, ": attempt to call non-function value %s.\n", get_type_string((orcus_type)*data1));
 			orcus_mstring_addchars(out, buffer, strlen(buffer));
 			break;
+		case ORCUS_ERROR_CALL_NOT_FUNCTION_VARIABLEPROVIDED:
+			{
+			snprintf(buffer, buffer_size, ": attempt to call non-function %s value ", get_type_string(((orcus_variable*)data1)->type));
+			orcus_mstring_addchars(out, buffer, strlen(buffer));
+			orcus_string* str = orcus_tostring((orcus_variable*)data1);
+			orcus_mstrings_append(out, str);
+			orcus_mstring_delete(str);
+			orcus_mstring_addchars(out, ".\n", 2);
+			}
+			break;
 		case ORCUS_ERROR_INVALID_INDEX:
 			snprintf(buffer, buffer_size, ": invalid index type %s.\n", get_type_string((orcus_type)*data1));
 			orcus_mstring_addchars(out, buffer, strlen(buffer));
 			break;
+		case ORCUS_ERROR_INVALID_INDEX_VARIABLEPROVIDED:
+			{
+				snprintf(buffer, buffer_size, ": invalid index %s value ", get_type_string(((orcus_variable*)data1)->type));
+				orcus_mstring_addchars(out, buffer, strlen(buffer));
+				orcus_string* str = orcus_tostring((orcus_variable*)data1);
+				orcus_mstrings_append(out, str);
+				orcus_mstring_delete(str);
+				orcus_mstring_addchars(out, ".\n", 2);
+			}
+			break;
 		case ORCUS_ERROR_INDEX_INVALID_TYPE:
 			snprintf(buffer, buffer_size, ": attempt to index invalid variable type %s.\n", get_type_string((orcus_type)*data1));
 			orcus_mstring_addchars(out, buffer, strlen(buffer));
+			break;
+		case ORCUS_ERROR_INDEX_INVALID_TYPE_VARIABLEPROVIDED:
+			{
+			snprintf(buffer, buffer_size, ": attempt to index invalid variable %s value ", get_type_string(((orcus_variable*)data1)->type));
+			orcus_mstring_addchars(out, buffer, strlen(buffer));
+			orcus_string* str = orcus_tostring((orcus_variable*)data1);
+			orcus_mstrings_append(out, str);
+			orcus_mstring_delete(str);
+			orcus_mstring_addchars(out, ".\n", 2);
+			}
 			break;
 		case ORCUS_ERROR_NOT_ENOUGH_ARGS:
 			snprintf(buffer, buffer_size, ": incorrect number of args. expected %zi, got %zi.\n", *data2, *data1);
