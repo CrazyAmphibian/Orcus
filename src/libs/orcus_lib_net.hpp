@@ -39,8 +39,9 @@ const orcus_int orcus_net_socket_udp = 2;
 
 
 
-constexpr int orcus_max_pending_connections =32; //how many connections can pend at any given point
-constexpr int orcus_max_connections=256; // how many total connection sockets we will store. only applicable to TCP.
+const orcus_int orcus_max_pending_connections =32; //how many connections can pend at any given point
 
-constexpr int orcus_size_ipv4_addr=4 ; // how large a IPv4 address is
-constexpr int orcus_size_ipv6_addr=16; // how large a IPv6 address is
+const orcus_int orcus_max_connections=256; // how many total connection sockets we will store. only applicable to TCP.
+
+const orcus_int orcus_size_ipv4_addr=4 ; // how large a IPv4 address is
+const orcus_int orcus_size_ipv6_addr=16; // how large a IPv6 address is
