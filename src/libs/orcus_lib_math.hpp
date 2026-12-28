@@ -46,9 +46,15 @@ const orcus_float orcus_math_golden = 1.6180339887498948; //16 digits
 #ifdef ORCUS_64BIT
 const orcus_int orcus_math_intmax = 0x7FFFFFFFFFFFFFFF;
 const orcus_int orcus_math_uintmax =0xFFFFFFFFFFFFFFFF;
+const orcus_uint orcus_floatbinary_infinity = 0x7FF0000000000000;
+const orcus_uint orcus_floatbinary_minusinfinity = 0xFFF0000000000000;
+const orcus_uint orcus_floatbinary_nan = 0xFFFFFFFFFFFFFFFF;
 #else
 const orcus_int orcus_math_intmax = 0x7FFFFFFF;
 const orcus_int orcus_math_uintmax = 0xFFFFFFFF;
+const orcus_uint orcus_floatbinary_infinity = 0x7F800000;
+const orcus_uint orcus_floatbinary_minusinfinity = 0xFF800000;
+const orcus_uint orcus_floatbinary_nan = 0xFFFFFFFF;
 #endif
 
 

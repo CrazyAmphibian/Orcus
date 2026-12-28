@@ -495,8 +495,8 @@ void orcus_lib_network_create_udp(orcus_state* O, const orcus_int args_in, const
 		*((sockaddr_in6*)&addrptr) = addr;
 	}
 
-	if (s!=INVALID_SOCKET && bind(s, (sockaddr*)&addrptr, size_addr) == 0) {
-		int len = size_addr;
+	if (s!=INVALID_SOCKET && bind(s, (sockaddr*)&addrptr, (int)size_addr) == 0) {
+		int len = (int)size_addr;
 		getsockname(s, (sockaddr*)&addrptr, &len);
 		if (ipv4) {
 			port = ntohs( ((sockaddr_in*)&addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
@@ -715,8 +715,8 @@ void orcus_lib_network_create_tcp(orcus_state* O, const orcus_int args_in, const
 		*((sockaddr_in6*)&addrptr) = addr;
 	}
 
-	if (s != INVALID_SOCKET && bind(s, (sockaddr*)&addrptr, size_addr) == 0) {
-		int len = size_addr;
+	if (s != INVALID_SOCKET && bind(s, (sockaddr*)&addrptr, (int)size_addr) == 0) {
+		int len = (int)size_addr;
 		getsockname(s, (sockaddr*)&addrptr, &len);
 		if (ipv4) {
 			port = ntohs(((sockaddr_in*)&addrptr)->sin_port); //retrieve port it was assigned to, to catch port 0 (auto)
@@ -1155,7 +1155,7 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		sockaddr_in d_addr = {};
 		addr_size = sizeof(d_addr);
 		memcpy( &(d_addr.sin_addr) , ip->ptr, 4);
-		d_addr.sin_port = htons(portvar.data.i);
+		d_addr.sin_port = htons((unsigned short)portvar.data.i);
 		d_addr.sin_family = AF_INET;
 		*((sockaddr_in*)&addr) = d_addr;
 	}
@@ -1166,12 +1166,12 @@ void orcus_lib_network_socket_send_to_address(orcus_state* O, const orcus_int ar
 		sockaddr_in6 d_addr = {};
 		addr_size = sizeof(d_addr);
 		memcpy(&(d_addr.sin6_addr), ip->ptr, 16);
-		d_addr.sin6_port = htons(portvar.data.i);
+		d_addr.sin6_port = htons((unsigned short)portvar.data.i);
 		d_addr.sin6_family = AF_INET6;
 		*((sockaddr_in6*)&addr) = d_addr;
 	}
 
-	size_sent = sendto(s->sockethandle,msg->ptr ,msg->size,0, (sockaddr*)&addr,addr_size);
+	size_sent = sendto(s->sockethandle,msg->ptr ,msg->size,0, (sockaddr*)&addr,(int)addr_size);
 	if (size_sent == SOCKET_ERROR) {//error
 		size_sent = 0;
 #ifdef ORCUS_DEBUG
@@ -1274,7 +1274,7 @@ void orcus_lib_network_socket_send_to_handle(orcus_state* O, const orcus_int arg
 	auto n = s->num_connected_sockets;
 	while (n--) {
 		if (s->connected_sockets[n] == handlevar.data.i) {
-			size_sent = send(s->connected_sockets[n], msg->ptr, msg->size, 0);
+			size_sent = send(s->connected_sockets[n], msg->ptr, (int)msg->size, 0);
 			if (size_sent == SOCKET_ERROR) {//error
 				size_sent = 0;
 			}
@@ -1345,7 +1345,7 @@ void orcus_lib_network_socket_send_to_connected(orcus_state* O, const orcus_int 
 	int size_sent = 0;
 
 	
-	size_sent = send(s->sockethandle, msg->ptr, msg->size, 0);
+	size_sent = send(s->sockethandle, msg->ptr, (int)msg->size, 0);
 	if (size_sent == SOCKET_ERROR) {//error
 		size_sent = 0;
 	}
@@ -1452,7 +1452,7 @@ void orcus_lib_network_socket_receive(orcus_state* O, const orcus_int args_in, c
 			}
 			data_size = neededlen;
 
-			int charsread = recv(readfrom, data, data_size, 0);
+			int charsread = recv(readfrom, data, (int)data_size, 0);
 			data_str = orcus_cstring_promote_to_mstring(data, charsread);
 			readsockettype = orcus_net_socket_tcp;
 		}
@@ -1470,7 +1470,7 @@ void orcus_lib_network_socket_receive(orcus_state* O, const orcus_int args_in, c
 		}
 		data_size = neededlen;
 			
-		int charsread=recvfrom(readfrom, data, data_size, 0, (sockaddr*)&addr, &size_addr);
+		int charsread=recvfrom(readfrom, data, (int)data_size, 0, (sockaddr*)&addr, &size_addr);
 		if(charsread>=0){
 			if (addr.ss_family==AF_INET) {
 				sockaddr_in addr_data = *(sockaddr_in*)&addr;
@@ -1704,7 +1704,7 @@ void orcus_lib_network_socket_receive_bytes(orcus_state* O, const orcus_int args
 			}
 			data_size = bytesvar.data.i;
 
-			int charsread = recv(readfrom, data, data_size, 0);
+			int charsread = recv(readfrom, data, (int)data_size, 0);
 			data_str = orcus_cstring_promote_to_mstring(data, charsread);
 			readsockettype = orcus_net_socket_tcp;
 		}
@@ -1719,10 +1719,10 @@ void orcus_lib_network_socket_receive_bytes(orcus_state* O, const orcus_int args
 		}
 		data_size = bytesvar.data.i;
 
-		int charsread = recvfrom(readfrom, data, data_size, 0, (sockaddr*)&addr, &size_addr);
+		int charsread = recvfrom(readfrom, data, (int)data_size, 0, (sockaddr*)&addr, &size_addr);
 		int err = WSAGetLastError();
 		if (err == WSAEMSGSIZE) {
-			charsread = data_size;
+			charsread = (int)data_size;
 		}
 		if (charsread >= 0) {
 			if (addr.ss_family == AF_INET) {

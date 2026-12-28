@@ -281,7 +281,7 @@ void orcus_lib_string_replace(orcus_state* const ORCUS_CPP_restrict M, const orc
 			exitloop = true;
 			c = str->size;
 		}
-	match:
+	//match:
 		{
 			if (!orcus_mstring_addchars(outstr, str->ptr + substr_start, c - substr_start)) {
 				orcus_mstring_delete(outstr);

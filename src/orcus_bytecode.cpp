@@ -147,7 +147,7 @@ void ORCUS_BYTECODE_DIV(orcus_state* const ORCUS_CPP_restrict M) {
 	if (ss->type == ORCUS_TYPE_FLOAT) {
 	}
 	else if (ss->type == ORCUS_TYPE_INT) {
-		ss->data.f = ss->data.i;
+		ss->data.f = (orcus_float)ss->data.i;
 		ss->type = ORCUS_TYPE_FLOAT;
 	}
 	else {
@@ -182,7 +182,7 @@ void ORCUS_BYTECODE_POW(orcus_state* const ORCUS_CPP_restrict M) {
 	if (ss->type == ORCUS_TYPE_FLOAT) {
 	}
 	else if (ss->type == ORCUS_TYPE_INT) {
-		ss->data.f = ss->data.i;
+		ss->data.f = (orcus_float)ss->data.i;
 		ss->type = ORCUS_TYPE_FLOAT;
 	}
 	else {

@@ -13,12 +13,7 @@ void orcus_lib_math_min(orcus_state* const ORCUS_CPP_restrict M, const orcus_int
 		return; 
 	}
 	orcus_variable out;
-	
-#ifdef ORCUS_64BIT
-	out.data.i = 0x7ff0000000000000;
-#else
-	out.data.i = 0x7f800000;
-#endif
+	out.data.i = orcus_floatbinary_infinity;
 	out.type = ORCUS_TYPE_FLOAT;	
 
 	//we can do a backwards stack loop with no issue because the order doesn't matter here
@@ -70,12 +65,7 @@ void orcus_lib_math_max(orcus_state* const ORCUS_CPP_restrict M, const orcus_int
 		return;
 	}
 	orcus_variable out;
-	
-#ifdef ORCUS_64BIT
-	out.data.i = 0xfff0000000000000;
-#else
-	out.data.i = 0xff800000;
-#endif
+	out.data.i = orcus_floatbinary_minusinfinity;
 	out.type = ORCUS_TYPE_FLOAT;
 
 	//we can do a backwards stack loop with no issue because the order doesn't matter here
@@ -630,7 +620,7 @@ inline uint32_t m_random() {
 	M_RANDOM_STATE ^= M_RANDOM_STATE << 25;
 	M_RANDOM_STATE ^= M_RANDOM_STATE >> 27;
 	M_RANDOM_STATE ;
-	uint32_t out = ((M_RANDOM_STATE * 0x2545F4914F6CDD1Du) & 0x0000FFFFFFFF0000) >> 16;
+	uint32_t out = (uint32_t)(((M_RANDOM_STATE * 0x2545F4914F6CDD1Du) & 0x0000FFFFFFFF0000) >> 16);
 	// AAAABBBBCCCCDDDD -> ----CCCCBBBB----
 	M_RANDOM_STATE = ((M_RANDOM_STATE & 0xFFFF0000) << 16) | ((M_RANDOM_STATE & 0xFFFF00000000) >> 16);
 	return out;
@@ -1031,7 +1021,7 @@ void orcus_lib_math_mean(orcus_state* const ORCUS_CPP_restrict M, const orcus_in
 		orcus_release_var(&var);
 	}
 
-	out.data.f /= args_in;
+	out.data.f /= (orcus_float)args_in;
 
 	orcus_pushstack(M, &out);
 	ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out, 1);
@@ -1339,8 +1329,7 @@ void orcus_lib_math_median(orcus_state* const ORCUS_CPP_restrict M, const orcus_
 	if (!args_in) {
 		orcus_variable val;
 		val.type = ORCUS_TYPE_FLOAT;
-		val.data.f = 0.0;
-		val.data.f /= 0.0;
+		val.data.i = orcus_floatbinary_nan;
 		orcus_pushstack(M, &val);
 		ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out, 1);
 		return;
@@ -1463,8 +1452,7 @@ void orcus_lib_math_median_array(orcus_state* const ORCUS_CPP_restrict M, const 
 	if (!elements) {
 		orcus_variable val;
 		val.type = ORCUS_TYPE_FLOAT;
-		val.data.f = 0.0;
-		val.data.f /= 0.0;
+		val.data.i = orcus_floatbinary_nan;
 		orcus_pushstack(M, &val);
 		ORCUS_CFUNCTION_ENSURE_CORRECT_NUMBER_OUTPUT_ARGS(M, args_out, 1);
 		orcus_release_var(&in);
