@@ -62,7 +62,10 @@
 
 <div>
 	<h3 class="function"><span class="type">string</span> execute  (<span class="type">string</span> command )</h3>
-	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>safety of called command is not guaranteed.</td></tr></table>
+	<table class="warningsholder"><tr>
+	<td><table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>safety of called command is not guaranteed.</td></tr></table></td>
+	<td><table class="multithreadinfo"><tr><th colspan=2>unsafe function</th></tr><tr><td><img src="./assets/unsecure.png"></td><td>shell commands can be used for malicious purposes</td></tr></table></td>
+	</tr></table>
 	<p>
 		executes a string as if it were a shell command.<br>
 		input is platform-dependent.<br>
@@ -76,7 +79,10 @@
 
 <div>
 	<h3 class="function"><span class="type">int</span> call   (<span class="type">string</span> command )</h3>
-	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>safety of called command is not guaranteed.<br>commands that depend on the state of stdin/stdout may encounter race conditions.</td></tr></table>
+	<table class="warningsholder"><tr>
+	<td><table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>safety of called command is not guaranteed.<br>commands that depend on the state of stdin/stdout may encounter race conditions.</td></tr></table></td>
+	<td><table class="multithreadinfo"><tr><th colspan=2>unsafe function</th></tr><tr><td><img src="./assets/unsecure.png"></td><td>shell commands can be used for malicious purposes</td></tr></table></td>
+	</tr></table>
 	<p>
 		executes a string as if it were a shell command.<br>
 		input is platform-dependent.<br>

@@ -30,10 +30,16 @@
 	</table>
 	
 	<h2>FUNCTIONS</h2>	
+	
+	<table class="warningsholder"><tr>
+	<td><table class="multithreadinfo"><tr><th colspan=2>stability warning</th></tr><tr><td><img src="./assets/warning.png"></td><td>multithreading can very easily lead to a program crashing or misbehaving<br>use only when absolutely necessary, and take proper precautions when handling referenced data</td></tr></table></td>
+	</tr></table>
+	
 </div>
 
 <div>
 	<h3 class="function"> <span class="type">thread</span>|<span class="type">nil</span> new ( <span class="type">callable</span> function, <span class="optional">[<span class="type">table</span> enviroment=_ENV]</span>, <span class="type">variable</span> ... )</h3>
+	
 	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>provided table should not be accessed by anything other than the thread it was given to, or the program may read bad memory</td></tr></table>
 	<p>
 		creates a new thread with a given function, and immedietly begins execution. caution is advised when multithreading, as no safeguards are put in place to prevent data races.<br>

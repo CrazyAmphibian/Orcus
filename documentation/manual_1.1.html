@@ -114,7 +114,10 @@
 
 <div>
 	<h3 class="function"><span class="type">function</span>|<span class="type">string</span> compile  (<span class="type">string</span> code)</h3>
-	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
+	<table class="warningsholder"><tr>
+	<td><table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table></td>
+	<td><table class="multithreadinfo"><tr><th colspan=2>unsafe function</th></tr><tr><td><img src="./assets/unsecure.png"></td><td>untrusted source code can call functions maliciously.<br>use rcall to restrict use of other unsafe functions</td></tr></table></td>
+	</tr></table>
 	<p>
 		attempts to compile a string as if it were orcus code. if successful, it will return a function which does that code. otherwise, returns a string containing the error encountered when compiling. 
 	</p>
@@ -205,7 +208,10 @@
 
 <div>
 	<h3 class="function"><span class="type">bool</span>  loadlibrary  (<span class="type">string</span> path)</h3>
-	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>behavior of outside libraries cannot be gaurenteed to be thread-safe when initializing<br>loading a dynamic library should be done at start of execution.<br>loading multiple libraries at the same time can lead to corrupting Orcus' global internal type define trackers</td></tr></table>
+	<table class="warningsholder"><tr>
+	<td><table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>behavior of outside libraries cannot be gaurenteed to be thread-safe when initializing<br>loading a dynamic library should be done at start of execution.<br>loading multiple libraries at the same time can lead to corrupting Orcus' global internal type define trackers</td></tr></table></td>
+	<td><table class="multithreadinfo"><tr><th colspan=2>unsafe function</th></tr><tr><td><img src="./assets/unsecure.png"></td><td>untrusted dynamic libraries may contain malicious code</td></tr></table></td>
+	</tr></table>
 	<p>
 		attempts to load a dynamic library at the specified location. The library it looks for is a precompiled C/C++ file. The file is platform dependent.<br>
 		On windows, it will be a dll, and on unix systems, it will be an so.<br>
@@ -252,7 +258,11 @@
 
 <div>
 	<h3 class="function"><span class="type">table</span> addlibs  ([<span class="type">table</span> table])</h3>
-	<table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>do not supply the same table across threads, as it can lead to writing to stale memory</td></tr></table>
+	<table class="warningsholder"><tr>
+	<td><table class="multithreadinfo"><tr><th colspan=2>thread safety: caution</th></tr><tr><td><img src="./assets/mt-caution.png"></td><td>do not supply the same table across threads, as it can lead to writing to stale memory</td></tr></table></td>
+	<td><table class="multithreadinfo"><tr><th colspan=2>unsafe function</th></tr><tr><td><img src="./assets/unsecure.png"></td><td>ignores variable scope, drawing libraries from global data</td></tr></table></td>
+	</tr></table>
+
 	<p>
 		adds all libraries to the supplied table. if no arg is supplied, creates a new table.<br>
 		to be used for manual library permission setting for substates, or for creating a new instance of library tables, such as with rcall or threads.<Br>

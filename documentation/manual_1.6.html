@@ -55,7 +55,7 @@
 
 <div>
 	<h3 class="function"><span class="type">array</span> copy ( <span class="type">array</span> array )</h3>
-	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>stored values are not copied, and have their reference counts incremented</td></tr></table>
 	<p>
 		returns a new array containing the same values as the old one, but as a seperate object. 
 	</p>

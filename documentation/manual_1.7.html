@@ -34,7 +34,7 @@
 
 <div>
 	<h3 class="function"><span class="type">table</span> copy ( <span class="type">table</span> table )</h3>
-	<table class="multithreadinfo"><tr><th colspan=2>thread safety: safe</th></tr><tr><td><img src="./assets/mt-safe.png"></td><td>no comments</td></tr></table>
+	<table class="multithreadinfo"><tr><th colspan=2>thread safety: unsafe</th></tr><tr><td><img src="./assets/mt-unsafe.png"></td><td>stored values are not copied, and have their reference counts incremented</td></tr></table>
 	<p>
 		creates a new table which contains the same values as the supplied table. 
 	</p>
