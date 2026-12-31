@@ -636,23 +636,8 @@ inline const char* m_get_opcode_str(orcus_opcode instruction) {
 }
 
 bool orcus_stepstate(orcus_state* const ORCUS_CPP_restrict M) {
-	if (M->programcounter >= M->bytecode->numberofinstructions) return false;
-
-	orcus_opcode opcode = M->bytecode->instructions[M->programcounter];
-
-	//printf("%i - %i %i\n", M->programcounter,iflags,opcode);
-	//printf("%i/0x%x\t%s\n",M->programcounter, M->programcounter,m_get_opcode_str(opcode));
-	M->programcounter++;
-	orcus_bytecode_list[opcode](M);
-
-	/*
-	printf("post stack: %i\n", M->sizeofstack);
-	for (orcus_int i = 0; i < M->sizeofstack; i++) {
-		orcus_variable* v = M->stack[i];
-		printf("\t%i [%i]: %i %f %p\n",i,v->type,v->data.i, v->data.f, v->data.p);
-	}
-	//*/
-
+	if ((M->programcounter >= M->bytecode->numberofinstructions) || M->errorcode) return false;
+	orcus_bytecode_list[M->bytecode->instructions[M->programcounter++]](M); //making this 1 line is a bit redundant since compilers are good enough to optimize it anyways. oh well.
 	return true;
 }
 
