@@ -683,7 +683,7 @@ void orcus_clearstate(orcus_state* const ORCUS_CPP_restrict M, bool for_deletion
 		orcus_release_var(M->constants+i);
 	}
 	M->num_constants = 0;
-
+	M->errorcode = 0;
 	M->programcounter = 0;
 }
 
