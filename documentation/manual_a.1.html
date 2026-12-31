@@ -27,6 +27,21 @@
 
 
 <div>	
+	<h3>9.0 - <span style="font-family:monospce;">Dec 30th, 2026</span></h3>
+	<ul>
+		<li>added <span style="font-family:monospace">array.totable</span>, <span style="font-family:monospace">array.hasvalue</span>, and <span style="font-family:monospace">io.read_json</span></li>
+		<li>added the <span style="font-family:monospace">netsock</span> library which adds the ability to open with and communicate through TCP and UDP sockets. See dedicated library documentation for more details.</li>
+		<li><span style="font-family:monospace">rcall</span> can now access environmental variables in accordance with scope rules when its second arg is nil, when previously it was only able to access globals</li>
+		<li>threads no longer propagate errors to the calling thread when a nil enviroment table is given</li>
+		<li><span style="font-family:monospace">thread.break</span> will now descend into the thread state's call stack to stop processing more reliably.</li>
+		<li>fixed the compiler modifying bad memory when indexing the result of a function call in a variable statment, such as <span style="font-family:monospace">b=a()[0]</span></li>
+		<li>fixed <span style="font-family:monospace">array.concat</span> corrupting the stack</li>
+		<li>fixed <span style="font-family:monospace">os.execute</span> leaking memory</li>
+	</ul>
+</div>
+
+
+<div>	
 	<h3>8.0 - <span style="font-family:monospce;">Dec 4th, 2026</span></h3>
 	<ul>
 		<li>added custom variable type support</li>

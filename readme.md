@@ -1,5 +1,5 @@
 # Orcus
-**current version: 8.0**
+**current version: 9.0**
 
 Orcus is an interpreted stack-based dynamically-typed programming language focused on being simple, reasonably fast, and putting responsibility in the hands of programmers.
 
