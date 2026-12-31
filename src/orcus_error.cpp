@@ -287,7 +287,7 @@ void orcus_raise_error(orcus_state* M, const uint32_t errorcode, const orcus_int
 
 	while (M) {
 		M->errorcode = errorcode;
-		if(M->bytecode)M->programcounter = M->bytecode->numberofinstructions; //push to end to stop execution
+		//if(M->bytecode)M->programcounter = M->bytecode->numberofinstructions; //push to end to stop execution
 		if (M->stop_error_propigation)break;
 		M = M->parentstate;
 	}
