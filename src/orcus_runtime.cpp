@@ -202,7 +202,7 @@ int main(int argc, char** argv) {
 		}
 		orcus_mstring_delete(rs);
 #endif
-
+		M->errorcode = 0;
 		M->programcounter = 0;
 		compiled->references = 1;
 		M->bytecode = compiled;
