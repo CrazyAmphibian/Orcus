@@ -1,5 +1,5 @@
 # Orcus
-**current version: 9.0**
+**current version: 9.1**
 
 Orcus is an interpreted stack-based dynamically-typed programming language focused on being simple, reasonably fast, and putting responsibility in the hands of programmers.
 
@@ -14,6 +14,7 @@ Some features include:
 * automatic garbage collection
 * multiple function return values
 * mostly unrestricted goto
+* TCP and UDP sockets
 
 ```orc
 print("hello, world!")
